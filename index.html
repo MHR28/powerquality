@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جزوه گرافیکی تعاملی کیفیت توان — دکتر فرجاه</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Persian Font (Vazirmatn) + Technical Monospace Font (JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Global layout & typography refinements */
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Isolate LTR math and engineering notation inside RTL Persian text */
+    .ltr-math {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'JetBrains Mono', monospace;
+      display: inline-block;
+    }
+    /* Golden 10% Highlight Mode */
+    .golden-glow {
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.22);
+    }
+    .golden-mode-active .non-golden {
+      opacity: 0.28;
+      filter: grayscale(0.6);
+      transition: all 0.3s ease;
+    }
+    .golden-mode-active .non-golden:hover {
+      opacity: 0.92;
+      filter: none;
+    }
+    .golden-mode-active .is-golden {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.34);
+    }
+    /* Range slider styling */
+    input[type='range'] {
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+    /* Clean scrollable tab bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+    }
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .tab-panel {
+      animation: fadeSlide 0.25s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen">
+
+  <!-- ==================== STICKY NAVIGATION HEADER ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-slate-950/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- App Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/25 shrink-0">
+            ⚡
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight">
+              جزوه گرافیکی تعاملی کیفیت توان
+              <span class="text-amber-500 text-xs sm:text-sm font-bold mr-1">(دکتر فرجاه)</span>
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+              آریلاگا (فصول ۱، ۲، ۳، ۵) + دوگان | تمرکز ۱۰٪ طلایی شب امتحان + آزمون ۱۰ سؤالی
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Study Readiness Meter -->
+          <div class="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-xl text-xs">
+            <span class="text-slate-500 dark:text-slate-400">تسلط ۱۰٪ طلایی:</span>
+            <div class="w-20 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="headerProgressBar" class="h-full bg-gradient-to-l from-emerald-400 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <span id="headerProgressText" class="font-bold text-emerald-500 ltr-math">0%</span>
+          </div>
+
+          <!-- Golden 10% Filter Toggle -->
+          <button id="goldenModeBtn" onclick="toggleGoldenMode()"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
+            title="فوکوس روی مباحث ۱۰٪ طلایی و پرتأکید استاد">
+            <span>🌟</span>
+            <span>فوکوس ۱۰٪ طلایی</span>
+          </button>
+
+          <!-- Light/Dark Theme Switcher -->
+          <button id="themeBtn" onclick="toggleTheme()"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors text-sm"
+            aria-label="تغییر تم">
+            ☀️
+          </button>
+        </div>
+      </div>
+
+      <!-- Chapter Tabs -->
+      <nav class="mt-3 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1" id="mainNav">
+        <button data-tab="golden" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black transition-all bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20">
+          🎯 نقشه راه و ۱۰٪ طلایی
+        </button>
+        <button data-tab="ch1" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
+          ⚡ فصل ۱: پدیده‌ها (ج ۱-۳)
+        </button>
+        <button data-tab="ch2" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
+          📊 فصل ۲: ITIC، THD و فلیکر (ج ۳-۷)
+        </button>
+        <button data-tab="ch3" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
+          🔋 فصل ۳: توان و PFC (ج ۸-۹)
+        </button>
+        <button data-tab="ch5" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300">
+          🔬 فصل ۵ و دوگان: پایش و خطا (ج ۱۰-۱۲)
+        </button>
+        <button data-tab="quiz" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-l from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20">
+          📝 آزمون ۱۰ سؤالی نهایی
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 pb-20">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: GOLDEN 10% ROADMAP & CHEAT SHEET                               -->
+    <!-- ===================================================================== -->
+    <section id="tab-golden" class="tab-panel space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-bl from-slate-900 via-slate-900 to-indigo-950 text-white p-5 sm:p-8 border border-amber-500/35 golden-glow is-golden">
+        <div class="absolute -left-16 -top-16 w-64 h-64 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -right-16 -bottom-16 w-64 h-64 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid lg:grid-cols-3 gap-6 items-center">
+          <div class="lg:col-span-2 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+              <span>🔥</span> استراتژی طلایی شب امتحان (تأکید صریح دکتر فرجاه)
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black leading-snug">
+              قانون «۱۰ درصد طلایی»؛ دقیقاً کدام مباحث ستون فقرات امتحان فردا هستند؟
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              طبق اعلام استاد در پایان جلسه ۱۲، سؤالات امتحان عمدتاً <strong>مفهومی و تحلیلی</strong> همراه با <strong>محاسبات شاخص‌ها</strong> است و نیازی به حفظ کردن اعداد پراکنده جداول استاندارد نیست. تمام بخش‌هایی که استاد صراحتاً به عنوان «۱۰٪ طلایی» یا «سؤال قطعی امتحان» نام بردند و روی آنها بیشترین وقت را گذاشتند، در این جزوه با علامت <strong class="text-amber-400">🌟</strong> و شبیه‌ساز تعاملی آماده شده است.
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-2">
+              <button onclick="switchTab('ch2', 'itic-lab')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-all shadow-lg shadow-amber-500/20">
+                🎯 شروع با منحنی ITIC (مهم‌ترین!)
+              </button>
+              <button onclick="switchTab('quiz')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm transition-all">
+                📝 رفتن به آزمون ۱۰ سؤالی
+              </button>
+            </div>
+          </div>
+
+          <!-- Logical Chain of the Course -->
+          <div class="bg-slate-950/75 border border-slate-700/70 rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-bold text-amber-400 mb-2">🔗 زنجیره منطقی کل درس (۴ گام)</div>
+            <div onclick="switchTab('ch1')" class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/30 hover:bg-sky-500/25 transition">
+              <span class="text-xs font-bold">۱. فصل ۱: شناخت پدیده‌ها</span>
+              <span class="text-[11px] text-sky-300">Sag, Notch, Harmonics</span>
+            </div>
+            <div onclick="switchTab('ch2')" class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-amber-500/20 border border-amber-400/50 hover:bg-amber-500/30 transition">
+              <span class="text-xs font-bold">۲. فصل ۲: شاخص و استاندارد 🌟</span>
+              <span class="text-[11px] text-amber-300">ITIC, THD, Flicker</span>
+            </div>
+            <div onclick="switchTab('ch3')" class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-purple-500/15 border border-purple-400/40 hover:bg-purple-500/25 transition">
+              <span class="text-xs font-bold">۳. فصل ۳: ارزیابی توان 🌟</span>
+              <span class="text-[11px] text-purple-300">Emanuel, PFC, S_V..S_S</span>
+            </div>
+            <div onclick="switchTab('ch5')" class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 hover:bg-emerald-500/25 transition">
+              <span class="text-xs font-bold">۴. فصل ۵ و دوگان: پایش و خطا</span>
+              <span class="text-[11px] text-emerald-300">CT/PT, Subsystems, Dugan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 10 Golden Topics Interactive Checklist -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/45 p-5 sm:p-6 shadow-sm is-golden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+              <span class="text-amber-500">🌟</span> چک‌لیست ۱۰ محور طلایی و پرتأکید استاد
+            </h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              روی هر محور کلیک کن تا مستقیم به درس و شبیه‌ساز آن بروی، و بعد از یادگیری تیک بزن!
+            </p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold">
+            پوشش کامل جلسات ۱ تا ۱۲
+          </span>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-3" id="goldenChecklist">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Rapid Golden Numbers & Formulas Cheat Sheet -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm is-golden">
+        <h3 class="text-lg sm:text-xl font-extrabold mb-4 flex items-center gap-2">
+          <span>💎</span> تقلب‌نامه مجاز شب امتحان: اعداد و فرمول‌هایی که باید توی حافظه بماند
+        </h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
+            <div class="font-bold text-amber-600 dark:text-amber-400 mb-1.5">حد مجاز THD ولتاژ (IEEE 519)</div>
+            <div class="space-y-1 text-slate-700 dark:text-slate-300">
+              <div>• شبکه انتقال: <strong class="text-amber-500 ltr-math">3%</strong></div>
+              <div>• شبکه توزیع عمومی: <strong class="text-amber-500 ltr-math">5%</strong></div>
+              <div>• شبکه خصوصی کارخانه: <strong class="text-amber-500 ltr-math">10%</strong></div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60">
+            <div class="font-bold text-sky-600 dark:text-sky-400 mb-1.5">مرزهای فرکانسی و زمانی</div>
+            <div class="space-y-1 text-slate-700 dark:text-slate-300">
+              <div>• مرز IEC (۹۰٪ کیفیت توان): <strong class="ltr-math">&lt; 9 kHz</strong></div>
+              <div>• شبکه Well-Design: <strong class="ltr-math">49.7 – 50.3 Hz</strong></div>
+              <div>• باند حساسیت چشم (فلیکر): <strong class="ltr-math">0 – 10 Hz</strong></div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+            <div class="font-bold text-emerald-600 dark:text-emerald-400 mb-1.5">مرزهای IEEE 1159 (دامنه)</div>
+            <div class="space-y-1 text-slate-700 dark:text-slate-300">
+              <div>• قطعی (Interruption): <strong class="ltr-math">&lt; 0.1 pu</strong></div>
+              <div>• افت ولتاژ (Sag / Dip): <strong class="ltr-math">0.1 – 0.9 pu</strong></div>
+              <div>• برآمدگی (Swell): <strong class="ltr-math">&gt; 1.1 pu</strong></div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60">
+            <div class="font-bold text-purple-600 dark:text-purple-400 mb-1.5">پایش، CT و استاندارد ایران</div>
+            <div class="space-y-1 text-slate-700 dark:text-slate-300">
+              <div>• قانون ۵ و ۵ (CT/PT): <strong class="ltr-math">5% , 5°</strong></div>
+              <div>• کاهش تلفات CT (1A vs 5A): <strong class="ltr-math">25×</strong></div>
+              <div>• آنالایزر Class A: <strong class="ltr-math">1024 smpl/cyc</strong></div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 sm:col-span-2">
+            <div class="font-bold text-rose-600 dark:text-rose-400 mb-1.5">نامساوی قطعی سه‌فاز و رابطه‌ی تلفات خط</div>
+            <div class="ltr-math text-xs sm:text-sm font-bold text-slate-800 dark:text-white bg-white/75 dark:bg-slate-900/75 px-3 py-2 rounded-xl block text-center">
+              S<sub>V</sub> ≤ S<sub>A</sub> ≤ S<sub>E</sub> ≤ S<sub>S</sub> &nbsp;|&nbsp; PF<sub>V</sub> ≥ PF<sub>A</sub> ≥ PF<sub>E</sub> ≥ PF<sub>S</sub> &nbsp;|&nbsp; P<sub>L</sub> ∝ 1/PF²
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 sm:col-span-2">
+            <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1.5">فرمول‌های محاسباتی پرتکرار</div>
+            <div class="flex flex-wrap gap-2 text-[11px] sm:text-xs justify-center">
+              <span class="ltr-math bg-white/75 dark:bg-slate-900/75 px-2.5 py-1.5 rounded-lg font-bold">P<sub>lt</sub> = ∛[(1/12)ΣP<sub>st,i</sub>³]</span>
+              <span class="ltr-math bg-white/75 dark:bg-slate-900/75 px-2.5 py-1.5 rounded-lg font-bold">SARFI<sub>x</sub> = ΣN<sub>i</sub> / N<sub>T</sub></span>
+              <span class="ltr-math bg-white/75 dark:bg-slate-900/75 px-2.5 py-1.5 rounded-lg font-bold">VUF = V<sub>−</sub> / V<sub>+</sub></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CHAPTER 1 (SESSIONS 1 - 3)                                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-ch1" class="tab-panel hidden space-y-6">
+      <!-- Row 1: 3 Pillars & PCC Mechanism -->
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 non-golden">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg sm:text-xl font-extrabold">⚡ سه رکن برق ایده‌آل و قانون «ثبات»</h2>
+            <span class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-500 font-bold">جلسه ۱</span>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3 mb-4">
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
+              <div class="text-2xl mb-1">〰️</div>
+              <div class="font-bold text-sm">۱. موج سینوسی کامل</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">بدون اعوجاج، تیزی، ناچ یا هارمونیک</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
+              <div class="text-2xl mb-1">📏</div>
+              <div class="font-bold text-sm">۲. دامنه ولتاژ ثابت</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">بدون افت (Sag)، افزایش (Swell) یا نوسان</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
+              <div class="text-2xl mb-1">⏱️</div>
+              <div class="font-bold text-sm">۳. فرکانس ثابت</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">حفظ پایدار ۵۰ هرتز بدون نوسان لحظه‌ای</p>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-xs sm:text-sm leading-relaxed">
+            <strong class="text-amber-600 dark:text-amber-400">🔑 تأکید کلیدی استاد:</strong>
+            «ثبات» مهم‌تر از مقدار اسمی است! فرکانس <span class="ltr-math font-bold">49.7 Hz</span> ثابت بسیار بهتر از فرکانسی است که مدام حول <span class="ltr-math font-bold">50 Hz</span> نوسان می‌کند (همین‌طور ولتاژ 230V ثابت بهتر از متغیر است). معیار <strong>Well-Design</strong>: نوسان ماندگار فرکانس حداکثر <span class="ltr-math font-bold">±0.2 ~ 0.3 Hz</span> (بازه <span class="ltr-math font-bold">49.7–50.3 Hz</span>). همچنین افت شدید کیفیت می‌تواند با <em>Voltage Collapse</em> مستقیماً «کمیت» (برق‌رسانی) را نابود کند.
+          </div>
+        </div>
+
+        <!-- PCC Diagram -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 is-golden">
+          <h3 class="text-base sm:text-lg font-extrabold mb-2">🏭 مکانیزم آلوده‌سازی در PCC</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
+            شبکه «ولتاژ» می‌دهد و «جریان» تابع بار (Follower) است. وقتی <strong>بار خاطی</strong> جریان متغیر یا غیرخطی بکشد:
+          </p>
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-center ltr-math text-sm font-bold text-indigo-600 dark:text-indigo-300 mb-3">
+            V<sub>PCC</sub> = E − Z · I
+          </div>
+          <svg viewBox="0 0 320 125" class="w-full h-auto rounded-xl bg-slate-950 p-2 border border-slate-800">
+            <circle cx="36" cy="62" r="19" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+            <path d="M 26 62 Q 31 50 36 62 T 46 62" fill="none" stroke="#38bdf8" stroke-width="2"/>
+            <text x="36" y="98" fill="#94a3b8" font-size="10" text-anchor="middle">منبع E</text>
+            <line x1="55" y1="62" x2="84" y2="62" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="84" y="50" width="54" height="24" rx="5" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+            <text x="111" y="66" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">Z=R+jX</text>
+            <line x1="138" y1="62" x2="180" y2="62" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="180" cy="62" r="6" fill="#ef4444"/>
+            <text x="180" y="45" fill="#f87171" font-size="11" font-weight="bold" text-anchor="middle">PCC</text>
+            <polyline points="180,62 208,30 240,30" fill="none" stroke="#34d399" stroke-width="2"/>
+            <rect x="240" y="16" width="72" height="28" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.5"/>
+            <text x="276" y="34" fill="#a7f3d0" font-size="10" text-anchor="middle">بار آرام (قربانی)</text>
+            <polyline points="180,62 208,94 240,94" fill="none" stroke="#fb7185" stroke-width="2"/>
+            <rect x="240" y="80" width="72" height="28" rx="6" fill="#4c0519" stroke="#fb7185" stroke-width="1.5"/>
+            <text x="276" y="98" fill="#fecdd3" font-size="10" text-anchor="middle">بار خاطی (آلوده)</text>
+          </svg>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5 leading-relaxed">
+            <strong>نکته HVDC:</strong> لینک HVDC دو شبکه را از نظر <strong>فرکانسی کاملاً ایزوله</strong> می‌کند، اما مبدل‌هایش منبع هارمونیک فرکانس بالا هستند.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Waveform Visualizer for PQ Phenomena -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 is-golden">
+        <div class="mb-4">
+          <h3 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+            <span>📈</span> آزمایشگاه بصری پدیده‌های کیفیت توان (جلسات ۲ و ۳)
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            روی هر پدیده کلیک کن تا شکل موج زنده، علت فیزیکی، کاربرد «کارآگاهی/تشخیصی» و روش رفع آن (Mitigation) را ببینی.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-4" id="phenomBtns">
+          <button onclick="selectPhenom('sag')" class="phenom-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all" data-p="sag">📉 افت ولتاژ (Sag/Dip)</button>
+          <button onclick="selectPhenom('int')" class="phenom-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all" data-p="int">⛔ قطعی کوتاه (Interruption)</button>
+          <button onclick="selectPhenom('swell')" class="phenom-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all" data-p="swell">📈 برآمدگی (Swell)</button>
+          <button onclick="selectPhenom('osc')" class="phenom-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all" data-p="osc">〰️ گذرای نوسانی (خازن)</button>
+          <button onclick="selectPhenom('imp')" class="phenom-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all" data-p="imp">⚡ ایمپالس (تخلیه جزئی PD)</button>
+          <button onclick="selectPhenom('notch')" class="phenom-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all" data-p="notch">🪚 شکاف ولتاژ (Notching)</button>
+          <button onclick="selectPhenom('flicker')" class="phenom-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all" data-p="flicker">💡 فلیکر (مدولاسیون AM)</button>
+        </div>
+
+        <div class="grid lg:grid-cols-5 gap-4 items-center">
+          <div class="lg:col-span-3 rounded-2xl bg-slate-950 border border-slate-800 p-3">
+            <canvas id="phenomCanvas" height="215"></canvas>
+          </div>
+          <div id="phenomInfo" class="lg:col-span-2 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 space-y-2.5 text-xs sm:text-sm leading-relaxed">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Critical Exam Topics: Why Fault Voltage != 0 & Harmonic Sequences -->
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/45 p-5 is-golden">
+          <div class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-bold mb-2">
+            🔥 سؤال بسیار مهم امتحانی (جلسه ۲)
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold mb-2">چرا ولتاژ در لحظه اتصال کوتاه هرگز دقیقاً «صفر پریونیت» نمی‌شود؟</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <li class="flex gap-2">
+              <span class="text-amber-500 font-bold">۱.</span>
+              <span><strong>امپدانس و مقاومت خطا (<span class="ltr-math">R<sub>f</sub></span>):</strong> مقاومت مسیر خطا، مقاومت چاه ارت (~2Ω) و امپدانس کابل همواره وجود دارد و عبور جریان شدید اتصال کوتاه از آن افت ولتاژ غیرصفر می‌سازد.</span>
+            </li>
+            <li class="flex gap-2">
+              <span class="text-amber-500 font-bold">۲.</span>
+              <span><strong>تغذیه برگشتی موتورهای القایی:</strong> در لحظات اولیه خطا، موتورهای القایی چرخان موقتاً مثل ژنراتور عمل کرده و انرژی/توان راکتیو به محل خطا تزریق می‌کنند.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/45 p-5 is-golden">
+          <div class="inline-block px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold mb-2">
+            🌀 توالی هارمونیک‌ها و معضل مزمن هارمونیک ۵
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-right border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500">
+                  <th class="py-1.5">توالی</th>
+                  <th class="py-1.5">فرمول / مراتب</th>
+                  <th class="py-1.5">اثر فیزیکی در موتور و شبکه</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr>
+                  <td class="py-2 font-bold text-emerald-500">مثبت (+)</td>
+                  <td class="py-2 ltr-math">3k+1 (1, 4, 7...)</td>
+                  <td class="py-2">میدان هم‌جهت با سرعت h برابر (مرتبه ۷ هُل دادن مزاحم)</td>
+                </tr>
+                <tr class="bg-rose-500/10">
+                  <td class="py-2 font-bold text-rose-500">منفی (−)</td>
+                  <td class="py-2 ltr-math">3k+2 (2, 5, 8...)</td>
+                  <td class="py-2"><strong>گشتاور معکوس، لرزش و گرمایش!</strong> مرتبه ۵ مزمن‌ترین آلودگی جهان (در نیمه‌شب با افت بار 50Hz خطرناک‌تر!).</td>
+                </tr>
+                <tr>
+                  <td class="py-2 font-bold text-sky-500">صفر (0)</td>
+                  <td class="py-2 ltr-math">3k (3, 6, 9...)</td>
+                  <td class="py-2">میدان ضربانی، جریان نول؛ <strong>در سیم‌پیچ مثلث ترانس Δ-Y محبوس و حذف می‌شود!</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Scenarios of Active vs Harmonic Power Flow -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 non-golden">
+        <h3 class="text-base sm:text-lg font-extrabold mb-2">🔀 چهار سناریوی مستقل انتقال توان اکتیو (P) و هارمونیکی (H) — جلسه ۳</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">جهت حرکت توان اکتیو و هارمونیک کاملاً مستقل بوده و هر مرتبه هارمونیکی تابع اختلاف زاویه فاز اختصاصی خود است (قابل تشخیص با PMU):</p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="font-bold text-sky-500 mb-1">۱. جذب P و جذب H</div>
+            <p class="text-slate-600 dark:text-slate-300">بار خطی معمولی (مثل لامپ) متصل به باس آلوده (قربانی / Sink).</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30">
+            <div class="font-bold text-rose-500 mb-1">۲. جذب P / تزریق H</div>
+            <p class="text-slate-600 dark:text-slate-300">کارخانه فولاد یا بار غیرخطی سنگین (جذب 200MW و تزریق 30-40 MVAR هارمونیک).</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30">
+            <div class="font-bold text-amber-500 mb-1">۳. تزریق P و تزریق H</div>
+            <p class="text-slate-600 dark:text-slate-300">نیروگاه خورشیدی یا بادی با اینورتر آلوده‌کننده.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+            <div class="font-bold text-emerald-500 mb-1">۴. تزریق P / جذب H</div>
+            <p class="text-slate-600 dark:text-slate-300">نیروگاه سنکرون معمولی متصل به باس آلوده شبکه.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CHAPTER 2 (ITIC, WEIGHTED THD, FLICKERMETER, STANDARDS)        -->
+    <!-- ===================================================================== -->
+    <section id="tab-ch2" class="tab-panel hidden space-y-6">
+
+      <!-- 1. INTERACTIVE ITIC / CBEMA LAB (GOLDEN 10%) -->
+      <div id="itic-lab" class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/70 p-5 sm:p-6 shadow-lg golden-glow is-golden">
+        <div class="mb-4">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[11px] font-black mb-1.5">
+            🌟 ۱۰٪ طلایی — تأکید مستقیم استاد: «قطعاً از آن سؤال طرح می‌شود» (جلسه ۵)
+          </div>
+          <h2 class="text-lg sm:text-2xl font-black">آزمایشگاه تعاملی منحنی تحمل ولتاژ ITIC (نسخه مدرن CBEMA)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            تفاوت کلیدی: CBEMA منحنی پیوسته و مبهم (برای 60Hz، 87%-106%، قطعی 8.33ms) بود؛ اما <strong>ITIC</strong> (حرف C = <strong>Council / شورا</strong>) خطی‌سازی و پله‌ای، باند ماندگار دقیقاً <strong>90%-110%</strong> و قطعی مجاز <strong>20ms</strong> دارد.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <!-- Interactive SVG ITIC Graph -->
+          <div class="lg:col-span-8 bg-slate-950 rounded-2xl border border-slate-800 p-3 sm:p-4">
+            <svg id="iticSvg" viewBox="0 0 640 340" class="w-full h-auto select-none">
+              <defs>
+                <pattern id="gridItic" width="40" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 30" fill="none" stroke="#1e293b" stroke-width="0.7"/>
+                </pattern>
+              </defs>
+              <rect x="65" y="20" width="550" height="270" fill="url(#gridItic)" rx="6"/>
+
+              <!-- Top Prohibited Region -->
+              <polygon points="65,20 615,20 615,155 460,155 460,140 245,140 245,115 160,115 110,45 65,45"
+                fill="rgba(239, 68, 68, 0.16)"/>
+              <!-- Bottom No-Damage Shutdown Region -->
+              <polygon points="315,290 315,205 460,205 460,190 545,190 545,175 615,175 615,290"
+                fill="rgba(59, 130, 246, 0.16)"/>
+              <!-- Middle Safe Region -->
+              <polygon points="65,45 110,45 160,115 245,115 245,140 460,140 460,155 615,155 615,175 545,175 545,190 460,190 460,205 315,205 315,290 65,290"
+                fill="rgba(16, 185, 129, 0.12)"/>
+
+              <!-- 100% Nominal Reference Line -->
+              <line x1="65" y1="165" x2="615" y2="165" stroke="#64748b" stroke-width="1" stroke-dasharray="5,5"/>
+
+              <!-- Upper Boundary -->
+              <polyline points="65,45 110,45 160,115 245,115 245,140 460,140 460,155 615,155"
+                fill="none" stroke="#ef4444" stroke-width="3" stroke-linejoin="round"/>
+              <!-- Lower Boundary -->
+              <polyline points="315,290 315,205 460,205 460,190 545,190 545,175 615,175"
+                fill="none" stroke="#3b82f6" stroke-width="3" stroke-linejoin="round"/>
+
+              <!-- Region Labels -->
+              <text x="395" y="65" fill="#fca5a5" font-size="13" font-weight="bold" text-anchor="middle">ناحیه ممنوعه بالایی (Prohibited / Damage)</text>
+              <text x="395" y="82" fill="#f87171" font-size="10" text-anchor="middle">احتمال سوختن تجهیز — مسئولیت با شرکت برق</text>
+
+              <text x="195" y="232" fill="#6ee7b7" font-size="13" font-weight="bold" text-anchor="middle">ناحیه ایمن (Safe)</text>
+              <text x="195" y="249" fill="#34d399" font-size="10" text-anchor="middle">زیر 20ms قطعی کامل (Dropout) مجاز است</text>
+
+              <text x="485" y="249" fill="#93c5fd" font-size="12" font-weight="bold" text-anchor="middle">ناحیه خاموشی بدون آسیب</text>
+              <text x="485" y="265" fill="#60a5fa" font-size="10" text-anchor="middle">No Damage / Shutdown</text>
+
+              <!-- 7 Golden Values Annotations -->
+              <text x="86" y="38" fill="#fbbf24" font-size="10" font-weight="bold">500%-200%</text>
+              <text x="200" y="108" fill="#fbbf24" font-size="10" font-weight="bold">140%</text>
+              <text x="350" y="133" fill="#fbbf24" font-size="10" font-weight="bold">Swell 120%</text>
+              <text x="580" y="148" fill="#fbbf24" font-size="10" font-weight="bold">110%</text>
+              <text x="580" y="188" fill="#38bdf8" font-size="10" font-weight="bold">90%</text>
+              <text x="502" y="203" fill="#38bdf8" font-size="10" font-weight="bold">80%</text>
+              <text x="388" y="218" fill="#38bdf8" font-size="10" font-weight="bold">70%</text>
+
+              <!-- Y-Axis Labels -->
+              <g fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="end">
+                <text x="58" y="49">500%</text>
+                <text x="58" y="119">140%</text>
+                <text x="58" y="144">120%</text>
+                <text x="58" y="169">100%</text>
+                <text x="58" y="209">70%</text>
+                <text x="58" y="293">0%</text>
+              </g>
+              <!-- X-Axis Labels -->
+              <g fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle">
+                <text x="110" y="310">0.1ms</text>
+                <text x="160" y="310">1ms</text>
+                <text x="245" y="310">3ms</text>
+                <text x="315" y="310">20ms(1c)</text>
+                <text x="460" y="310">0.5s</text>
+                <text x="545" y="310">10s</text>
+                <text x="605" y="310">دائمی</text>
+              </g>
+              <text x="340" y="330" fill="#cbd5e1" font-size="11" text-anchor="middle">مدت زمان اختلال (مقیاس نیمه‌لگاریتمی)</text>
+
+              <!-- Dynamic Test Marker -->
+              <circle id="iticPointHalo" cx="400" cy="165" r="13" fill="rgba(251, 191, 36, 0.35)"/>
+              <circle id="iticPoint" cx="400" cy="165" r="6" fill="#fbbf24" stroke="#ffffff" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <!-- Controls & Verdict -->
+          <div class="lg:col-span-4 space-y-3.5">
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3.5">
+              <div class="font-bold text-sm text-amber-500">🧪 شبیه‌ساز بررسی حادثه روی ITIC</div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span>دامنه ولتاژ (٪ نامی):</span>
+                  <strong id="iticVoltVal" class="ltr-math text-amber-500">75%</strong>
+                </div>
+                <input id="iticVoltSlider" type="range" min="0" max="250" value="75" step="1" class="w-full" oninput="updateITIC()"/>
+                <div class="flex justify-between text-[10px] text-slate-400 ltr-math">
+                  <span>0%</span><span>100%</span><span>250%</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span>مدت زمان اختلال:</span>
+                  <strong id="iticTimeVal" class="ltr-math text-sky-400">3.00 s</strong>
+                </div>
+                <input id="iticTimeSlider" type="range" min="0" max="100" value="78" step="1" class="w-full" oninput="updateITIC()"/>
+                <div class="flex justify-between text-[10px] text-slate-400 ltr-math">
+                  <span>0.1ms</span><span>20ms</span><span>0.5s</span><span>20s</span>
+                </div>
+              </div>
+
+              <!-- Quick Test Presets -->
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                <button onclick="setITICPreset(0, 38)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-[11px] font-bold transition">Dropout (10ms, 0%)</button>
+                <button onclick="setITICPreset(75, 84)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-[11px] font-bold transition">افت 75% (3s)</button>
+                <button onclick="setITICPreset(130, 62)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-[11px] font-bold transition">Swell 130% (0.3s)</button>
+                <button onclick="setITICPreset(135, 24)" class="px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-[11px] font-bold transition">خازن 135% (2ms)</button>
+              </div>
+            </div>
+
+            <div id="iticVerdict" class="p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed transition-all"></div>
+
+            <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-xs leading-relaxed">
+              <strong>🧠 تشبیه «کما» (استاد):</strong> زیر <strong>20ms</strong> خازن منبع تغذیه کامپیوتر اندام‌های فرعی را قطع و انرژی را فقط برای زنده ماندن CPU و حافظه حفظ می‌کند! همچنین حفاظت در برابر پالس تیز صاعقه (زیر 1ms) با <strong>برق‌گیر (Surge Arrester)</strong> بر عهده مصرف‌کننده است، و برای استناد دادگاهی دو دستگاه پایش همسان باید <strong>پلمب</strong> شوند.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. INTERACTIVE WEIGHTED THD LAB (GOLDEN 10%) -->
+      <div id="thd-lab" class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/70 p-5 sm:p-6 shadow-lg is-golden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[11px] font-black mb-1.5">
+              🌟 ۱۰٪ طلایی — تأکید مستقیم استاد برای امتحان (جلسه ۶)
+            </div>
+            <h2 class="text-lg sm:text-2xl font-black">آزمایشگاه THD استاندارد و وزنی (THD<sub>ind</sub> سلفی و THD<sub>cap</sub> خازنی)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              اسلایدرها را جابه‌جا کن و ببین چرا یک عدد THD بالا گاهی برای <strong>موتورها</strong> و گاهی فقط برای <strong>خازن‌ها</strong> مرگبار است!
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setTHDPreset('low')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-500 text-xs font-bold hover:bg-rose-500 hover:text-white transition">سناریو: هارمونیک پایین (موتور)</button>
+            <button onclick="setTHDPreset('high')" class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-500 text-xs font-bold hover:bg-sky-500 hover:text-white transition">سناریو: هارمونیک بالا (خازن)</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-4 space-y-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400">درصد دامنه هر هارمونیک نسبت به U<sub>1</sub> = 100%:</div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>هارمونیک ۳ (150Hz - صفر):</span><strong id="h3Val" class="ltr-math">4%</strong></div>
+              <input id="h3" type="range" min="0" max="25" value="4" step="0.5" class="w-full" oninput="updateTHD()"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>هارمونیک ۵ (250Hz - مزمن):</span><strong id="h5Val" class="ltr-math">12%</strong></div>
+              <input id="h5" type="range" min="0" max="25" value="12" step="0.5" class="w-full" oninput="updateTHD()"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>هارمونیک ۷ (350Hz):</span><strong id="h7Val" class="ltr-math">6%</strong></div>
+              <input id="h7" type="range" min="0" max="20" value="6" step="0.5" class="w-full" oninput="updateTHD()"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>هارمونیک ۱۵ (750Hz):</span><strong id="h15Val" class="ltr-math">2%</strong></div>
+              <input id="h15" type="range" min="0" max="15" value="2" step="0.5" class="w-full" oninput="updateTHD()"/>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span>هارمونیک ۴۰ (2000Hz - بالا):</span><strong id="h40Val" class="ltr-math">1%</strong></div>
+              <input id="h40" type="range" min="0" max="15" value="1" step="0.5" class="w-full" oninput="updateTHD()"/>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-4">
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
+              <canvas id="thdCanvas" height="170"></canvas>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center">
+                <div class="text-xs font-bold text-slate-500">THD استاندارد (وزن ۱)</div>
+                <div id="resTHD" class="text-2xl font-black ltr-math text-amber-500 my-1">14.2%</div>
+                <div class="text-[10px] ltr-math text-slate-400">√(ΣU<sub>n</sub>²) / U<sub>1</sub></div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-center">
+                <div class="text-xs font-bold text-rose-500">THD<sub>ind</sub> (سلف / موتور)</div>
+                <div id="resTHDind" class="text-2xl font-black ltr-math text-rose-500 my-1">2.9%</div>
+                <div class="text-[10px] ltr-math text-slate-400">√(Σ(U<sub>n</sub>/n<sup>α</sup>)²) / U<sub>1</sub></div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-center">
+                <div class="text-xs font-bold text-sky-500">THD<sub>cap</sub> (خازن‌ها)</div>
+                <div id="resTHDcap" class="text-2xl font-black ltr-math text-sky-400 my-1">91.7%</div>
+                <div class="text-[10px] ltr-math text-slate-400">√(Σ(n·U<sub>n</sub>)²) / U<sub>1</sub></div>
+              </div>
+            </div>
+
+            <div id="thdDiagnosis" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs sm:text-sm leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. INTERACTIVE IEC FLICKERMETER (5 BLOCKS) + Plt & NEMA LAB (GOLDEN 10%) -->
+      <div id="flicker-lab" class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/70 p-5 sm:p-6 shadow-lg is-golden">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[11px] font-black mb-1.5">
+          🌟 ۱۰٪ طلایی — تأکید ویژه استاد (جلسه ۷)
+        </div>
+        <h2 class="text-lg sm:text-2xl font-black mb-1">بلوک دیاگرام ۵ مرحله‌ای فلیکرمتر IEC 61000-4-15 (IEC 868)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          روی هر بلوک کلیک کن تا زنجیره فیزیکی «ولتاژ شبکه ← لامپ رشته‌ای ← فیلتر وزنی ← چشم و مغز ← تحلیلگر آماری CPF» را یاد بگیری.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 mb-4" id="flickerBlocks">
+          <button onclick="selectFlickerBlock(1)" class="fb-btn p-3 rounded-2xl border text-right transition-all" data-b="1">
+            <div class="text-[11px] font-bold text-amber-500">بلوک ۱</div>
+            <div class="font-extrabold text-xs sm:text-sm mt-0.5">تطبیق‌دهنده ولتاژ</div>
+            <div class="text-[10px] text-slate-400 ltr-math mt-1">Voltage Adapter</div>
+          </button>
+          <button onclick="selectFlickerBlock(2)" class="fb-btn p-3 rounded-2xl border text-right transition-all" data-b="2">
+            <div class="text-[11px] font-bold text-amber-500">بلوک ۲ (لامپ)</div>
+            <div class="font-extrabold text-xs sm:text-sm mt-0.5">دمدولاتور مربعی V²</div>
+            <div class="text-[10px] text-slate-400 ltr-math mt-1">Squaring Demod.</div>
+          </button>
+          <button onclick="selectFlickerBlock(3)" class="fb-btn p-3 rounded-2xl border text-right transition-all" data-b="3">
+            <div class="text-[11px] font-bold text-amber-500">بلوک ۳</div>
+            <div class="font-extrabold text-xs sm:text-sm mt-0.5">فیلتر میان‌گذر و وزنی</div>
+            <div class="text-[10px] text-slate-400 ltr-math mt-1">Band-Pass & Weight</div>
+          </button>
+          <button onclick="selectFlickerBlock(4)" class="fb-btn p-3 rounded-2xl border text-right transition-all" data-b="4">
+            <div class="text-[11px] font-bold text-amber-500">بلوک ۴ (چشم-مغز)</div>
+            <div class="font-extrabold text-xs sm:text-sm mt-0.5">توان دو و هموارسازی</div>
+            <div class="text-[10px] text-slate-400 ltr-math mt-1">Squaring & Smooth</div>
+          </button>
+          <button onclick="selectFlickerBlock(5)" class="fb-btn p-3 rounded-2xl border text-right transition-all" data-b="5">
+            <div class="text-[11px] font-bold text-amber-500">بلوک ۵ (آمار)</div>
+            <div class="font-extrabold text-xs sm:text-sm mt-0.5">تحلیلگر آماری CPF</div>
+            <div class="text-[10px] text-slate-400 ltr-math mt-1">P_st & P_lt</div>
+          </button>
+        </div>
+
+        <div id="flickerBlockDetail" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm leading-relaxed mb-5"></div>
+
+        <!-- Mini Calculators: Plt & NEMA Unbalance -->
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 space-y-2.5">
+            <div class="font-extrabold text-sm text-indigo-500 dark:text-indigo-300">🧮 ماشین‌حساب P<sub>lt</sub> (۱۲ بازه ۱۰ دقیقه‌ای = ۲ ساعت)</div>
+            <div class="text-xs text-slate-600 dark:text-slate-300">۱۱ بازه آرام (<span class="ltr-math">P<sub>st</sub> = 0.8</span>) + یک بازه کار کوره قوس (پیک):</div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs shrink-0">شدت بازه پیک:</span>
+              <input id="pstPeak" type="range" min="0.8" max="5.0" step="0.1" value="2.5" class="w-full" oninput="calcPlt()"/>
+              <strong id="pstPeakVal" class="ltr-math text-sm text-amber-500 w-10">2.5</strong>
+            </div>
+            <div class="flex items-center justify-between bg-white/75 dark:bg-slate-900/80 px-3 py-2 rounded-xl">
+              <span class="text-xs ltr-math">P<sub>lt</sub> = ∛[(11×0.8³ + P<sub>peak</sub>³)/12]</span>
+              <strong id="pltResult" class="ltr-math text-base text-indigo-500 dark:text-indigo-300">1.21</strong>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2.5">
+            <div class="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">🧮 ماشین‌حساب عدم تعادل NEMA (مثال کلاسی جلسه ۷)</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-[11px] block mb-0.5">فاز A (V)</label>
+                <input id="vaIn" type="number" value="200" oninput="calcUnbal()" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs ltr-math text-center"/>
+              </div>
+              <div>
+                <label class="text-[11px] block mb-0.5">فاز B (V)</label>
+                <input id="vbIn" type="number" value="210" oninput="calcUnbal()" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs ltr-math text-center"/>
+              </div>
+              <div>
+                <label class="text-[11px] block mb-0.5">فاز C (V)</label>
+                <input id="vcIn" type="number" value="220" oninput="calcUnbal()" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs ltr-math text-center"/>
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-white/75 dark:bg-slate-900/80 px-3 py-2 rounded-xl text-xs">
+              <span>میانگین: <strong id="vavgOut" class="ltr-math">210.0 V</strong></span>
+              <span>شاخص NEMA: <strong id="nemaOut" class="ltr-math text-emerald-500 text-sm">4.76%</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. STANDARDS: IEC 61000 (6 PARTS), IEEE 1159, SARFI, FPGA -->
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 is-golden">
+          <h3 class="text-base sm:text-lg font-extrabold mb-3">🏛️ معماری ۶ بخشی IEC 61000 (چتر EMC) — جلسات ۳ و ۴</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs mb-3">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="font-black ltr-math text-sky-500">61000-1-x</div>
+              <div class="font-bold mt-0.5">کلیات (General)</div>
+              <div class="text-[10px] text-slate-400">تعاریف و واژگان پایه</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="font-black ltr-math text-sky-500">61000-2-x</div>
+              <div class="font-bold mt-0.5">محیط (Environment)</div>
+              <div class="text-[10px] text-slate-400">شرایط محیطی شبکه</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="font-black ltr-math text-sky-500">61000-3-x</div>
+              <div class="font-bold mt-0.5">حدود مجاز (Limits)</div>
+              <div class="text-[10px] text-slate-400">حداکثر انتشار مجاز</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/50">
+              <div class="font-black ltr-math text-amber-500">61000-4-x ⭐</div>
+              <div class="font-bold mt-0.5">تست و سنجش</div>
+              <div class="text-[10px] text-amber-600 dark:text-amber-300">4-30 (Class A)، 4-7، 4-15</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="font-black ltr-math text-sky-500">61000-5-x</div>
+              <div class="font-bold mt-0.5">نصب و Mitigation</div>
+              <div class="text-[10px] text-slate-400">راهکارهای رفع اختلال</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <div class="font-black ltr-math text-sky-500">61000-6-x</div>
+              <div class="font-bold mt-0.5">عمومی (Generic)</div>
+              <div class="text-[10px] text-slate-400">قوانین عمومی</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <strong>مرز IEC:</strong> عدد <strong class="ltr-math text-amber-500">9 kHz</strong> (حدود ۹۰٪ کل کیفیت توان در دسته <em>هدایتی فرکانس پایین</em> است). برای بازرسی، جریمه حقوقی و کالیبراسیون، دستگاه <strong>Class A</strong> طبق <strong>IEC 61000-4-30</strong> الزامی است.
+          </p>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 is-golden">
+          <h3 class="text-base sm:text-lg font-extrabold mb-3">⏱️ بازه‌های IEEE 1159، خانواده SARFI و FPGA — جلسات ۴ و ۶</h3>
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
+              <div><strong>لحظه‌ای (Instantaneous)</strong> ← <span class="ltr-math font-bold text-sky-500">SIARFI<sub>x</sub></span></div>
+              <span class="ltr-math font-bold">0.5 – 30 cycles</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+              <div><strong>آنی (Momentary)</strong> ← <span class="ltr-math font-bold text-amber-500">SMARFI<sub>x</sub></span></div>
+              <span class="ltr-math font-bold">30 cycles – 3 s</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30">
+              <div><strong>موقتی (Temporary)</strong> ← <span class="ltr-math font-bold text-rose-500">STARFI<sub>x</sub></span></div>
+              <span class="ltr-math font-bold">3 s – 1 min</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/30">
+              <div><strong>بلندمدت (&gt; 1 min)</strong>: Undervoltage / Overvoltage</div>
+              <span class="ltr-math font-bold">0.8-0.9 / 1.1-1.2 pu</span>
+            </div>
+          </div>
+          <div class="mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-[11px] sm:text-xs leading-relaxed">
+            <strong>سه نوع رویداد RMS:</strong>
+            <span class="text-sky-500 font-bold">Component</span> (حتی ۱ فاز، توزیع) |
+            <span class="text-emerald-500 font-bold">Measurement</span> (هر ۳ فاز، انتقال) |
+            <span class="text-rose-500 font-bold">Aggregate</span> (آبشاری/زنجیره‌ای — ثبت یکپارچه با هم‌زمانی ms).
+            <br/><strong>نقش FPGA:</strong> در آنالایزر Class A (نرخ <span class="ltr-math">1024×6×50 ≈ 307,200 smpl/s</span>)، ۷۰-۸۰٪ محاسبات FFT در FPGA انجام می‌شود تا حافظه پر و Overwrite نشود.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: CHAPTER 3 (POWER DEFINITIONS, PFC, 3-PHASE INEQUALITY)         -->
+    <!-- ===================================================================== -->
+    <section id="tab-ch3" class="tab-panel hidden space-y-6">
+
+      <!-- 1. 7 Power Definitions & Emanuel Manifesto -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 is-golden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg sm:text-2xl font-black">⚡ سیر تکامل تعاریف توان در حضور هارمونیک‌ها (جلسه ۸)</h2>
+          <span class="text-xs px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 font-bold ltr-math">Q₁ (Emanuel) ≤ [Q_B, S_X, S_Q] ≤ Q_F (Fryze)</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs mb-5">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="font-extrabold text-sm text-sky-500">۱. بودئانو (Budeanu)</div>
+            <div class="ltr-math font-bold my-1.5 text-slate-800 dark:text-slate-100">S² = P² + Q<sub>B</sub>² + D²</div>
+            <p class="text-slate-500 dark:text-slate-400">اولین مدل کلاسیک؛ معرفی «توان اعوجاج D» و <span class="ltr-math">Q<sub>B</sub>=ΣV<sub>n</sub>I<sub>n</sub>sinφ<sub>n</sub></span>.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="font-extrabold text-sm text-sky-500">۲. فرایز (Fryze)</div>
+            <div class="ltr-math font-bold my-1.5 text-slate-800 dark:text-slate-100">S² = P² + Q<sub>F</sub>²</div>
+            <p class="text-slate-500 dark:text-slate-400"><strong>مستقیماً در حوزه زمان (بدون فوریه)!</strong> تجزیه جریان به I<sub>a</sub> و I<sub>b</sub>. بیشترین Q تک‌فاز (شامل Q<sub>B</sub> و D).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="font-extrabold text-sm text-sky-500">۳. شپرد (Shepherd)</div>
+            <div class="ltr-math font-bold my-1.5 text-slate-800 dark:text-slate-100">S² = S<sub>R</sub>² + S<sub>X</sub>² + S<sub>D</sub>²</div>
+            <p class="text-slate-500 dark:text-slate-400">تفکیک هم‌مرتبه‌ها (در S<sub>R</sub>, S<sub>X</sub>) از غیرهم‌مرتبه‌ها مثل V<sub>7</sub>I<sub>13</sub> (در S<sub>D</sub>).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="font-extrabold text-sm text-sky-500">۴. شارون (Sharon)</div>
+            <div class="ltr-math font-bold my-1.5 text-slate-800 dark:text-slate-100">S² = P² + S<sub>Q</sub>² + S<sub>C</sub>²</div>
+            <p class="text-slate-500 dark:text-slate-400">حذف S<sub>R</sub> شپرد با فرض سینوسی بودن تقریبی ولتاژ؛ معرفی توان متعامد S<sub>Q</sub> و مکمل S<sub>C</sub>.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-500/15 border-2 border-amber-500">
+            <div class="font-extrabold text-sm text-amber-500">۵. امانوئل (Emanuel) ★ محبوب صنعت</div>
+            <div class="ltr-math font-bold my-1.5 text-slate-900 dark:text-white">S² = P² + Q<sub>1</sub>² + P<sub>c</sub>² &nbsp;|&nbsp; S² = S<sub>1</sub>² + S<sub>N</sub>²</div>
+            <p class="text-slate-700 dark:text-slate-200">حفظ P و Q<sub>1</sub> بنیادی برای سازگاری با کنتورهای موجود؛ پایه استاندارد <strong>IEEE 1459</strong>.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="font-extrabold text-sm text-sky-500">۶ و ۷. کاسترز-مور و زارنکی</div>
+            <div class="ltr-math font-bold my-1.5 text-slate-800 dark:text-slate-100">S² = P² + Q<sub>L</sub>² + Q<sub>Lr</sub>²</div>
+            <p class="text-slate-500 dark:text-slate-400">تجزیه در حوزه جریان (I<sub>p</sub>, I<sub>qL</sub>, I<sub>qLr</sub>). زارنکی: «پدر توان راکتیو» با تفسیر فیزیکی جریان.</p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-gradient-to-l from-amber-500/10 to-indigo-500/10 border border-amber-500/40">
+          <div class="font-extrabold text-sm text-amber-500 mb-2">📜 بیانیه ۴ بندی امانوئل (کلید درک فصل ۳):</div>
+          <div class="grid sm:grid-cols-2 gap-2 text-xs leading-relaxed">
+            <div><strong>۱. ماهیت مشترک:</strong> همه توان‌های غیراکتیو یعنی <strong>نوسان انرژی (Energy Oscillation)</strong> بین منبع و بار.</div>
+            <div><strong>۲. تفکیک بنیادی از غیربنیادی:</strong> توافق روی <span class="ltr-math font-bold">S² = S₁² + S_N²</span>.</div>
+            <div><strong>۳. ناچیز بودن P هارمونیکی:</strong> معمولاً کمتر از <span class="ltr-math font-bold">0.005 P₁</span> است (استثنا: <strong>بارهای حرارتی / المنت‌ها</strong>).</div>
+            <div><strong>۴. دسته‌بندی کاربردمحور S<sub>N</sub>:</strong> متناسب با هدف پروژه (PFC، فیلتر یا جبرانساز دینامیکی).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. INTERACTIVE PFC UNDER DISTORTION LAB (CASES A, B, C, D) -->
+      <div id="pfc-lab" class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/70 p-5 sm:p-6 shadow-lg golden-glow is-golden">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[11px] font-black mb-1.5">
+          🌟 ۱۰٪ طلایی — مهم‌ترین نکته تحلیلی فصل ۳ (جلسات ۸ و ۹)
+        </div>
+        <h2 class="text-lg sm:text-2xl font-black mb-1">شبیه‌ساز اصلاح ضریب توان در حضور هارمونیک (Case A, B, C, D)</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4">
+          در هر ۴ حالت، <span class="ltr-math font-bold">V<sub>rms</sub>=113.65V</span> و <span class="ltr-math font-bold">S=1845VA</span> یکسان است! حالت شبکه و روش جبرانسازی را عوض کن تا کشف کنی <strong>چرا جریان سینوسی زیر ولتاژ آلوده PF=1 نمی‌دهد!</strong>
+        </p>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div>
+              <div class="text-xs font-bold mb-2">۱. انتخاب حالت شبکه (Case):</div>
+              <div class="grid grid-cols-2 gap-2" id="pfcCaseBtns">
+                <button onclick="selectPFCCase('A')" data-c="A" class="pfc-case-btn p-2.5 rounded-xl border text-right text-xs transition">
+                  <div class="font-extrabold">Case A</div>
+                  <div class="text-[10px] opacity-80">V سینوسی + I معوج</div>
+                </button>
+                <button onclick="selectPFCCase('B')" data-c="B" class="pfc-case-btn p-2.5 rounded-xl border text-right text-xs transition">
+                  <div class="font-extrabold">Case B (مرجع)</div>
+                  <div class="text-[10px] opacity-80">V و I هم‌شکل و هم‌فاز</div>
+                </button>
+                <button onclick="selectPFCCase('C')" data-c="C" class="pfc-case-btn p-2.5 rounded-xl border text-right text-xs transition">
+                  <div class="font-extrabold">Case C (شیفت ۳۰°)</div>
+                  <div class="text-[10px] opacity-80">مثل B با شیفت ۳۰° جریان</div>
+                </button>
+                <button onclick="selectPFCCase('D')" data-c="D" class="pfc-case-btn p-2.5 rounded-xl border text-right text-xs transition">
+                  <div class="font-extrabold">Case D (غیرهم‌مرتبه)</div>
+                  <div class="text-[10px] opacity-80">V دارای h3، I دارای h5</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold mb-2">۲. انتخاب روش جبرانسازی:</div>
+              <div class="space-y-2" id="pfcMethodBtns">
+                <button onclick="selectPFCMethod('none')" data-m="none" class="pfc-meth-btn w-full p-2.5 rounded-xl border text-right text-xs transition">بدون جبرانسازی (حالت اولیه)</button>
+                <button onclick="selectPFCMethod('t1')" data-m="t1" class="pfc-meth-btn w-full p-2.5 rounded-xl border text-right text-xs transition">Type 1: خازن بهینه (Optimal Capacitor)</button>
+                <button onclick="selectPFCMethod('t1over')" data-m="t1over" class="pfc-meth-btn w-full p-2.5 rounded-xl border text-right text-xs transition">⚠️ خازن بیش از حد بهینه (Over-Capacitor!)</button>
+                <button onclick="selectPFCMethod('t2')" data-m="t2" class="pfc-meth-btn w-full p-2.5 rounded-xl border text-right text-xs transition">Type 2: فیلتر اکتیو برای هارمونیک اول (φ₁ = 0)</button>
+                <button onclick="selectPFCMethod('t3')" data-m="t3" class="pfc-meth-btn w-full p-2.5 rounded-xl border text-right text-xs transition">Type 3: حذف کامل هارمونیک جریان (جریان سینوسی)</button>
+                <button onclick="selectPFCMethod('upqc')" data-m="upqc" class="pfc-meth-btn w-full p-2.5 rounded-xl border text-right text-xs transition">👑 شبیه‌سازی مقاومت خالص (UPQC / هم‌شکل با V)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
+              <div class="flex justify-between items-center text-[11px] mb-1 px-1">
+                <span class="text-sky-400 font-bold">━━ ولتاژ شبکه V(t)</span>
+                <span class="text-amber-400 font-bold">━━ جریان خط I(t)</span>
+              </div>
+              <canvas id="pfcCanvas" height="190"></canvas>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3 items-center">
+              <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-center border border-slate-200 dark:border-slate-700">
+                <div class="text-xs text-slate-500">ضریب توان نهایی</div>
+                <div id="pfcPFVal" class="text-3xl font-black ltr-math mt-1 text-amber-500">0.695</div>
+              </div>
+              <div id="pfcExplain" class="sm:col-span-2 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-xs sm:text-sm leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 3-PHASE INEQUALITY & CASES 1-10 -->
+      <div class="grid lg:grid-cols-2 gap-4">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/50 p-5 is-golden">
+          <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-500 text-[11px] font-bold mb-2">🌟 نامساوی قطعی امتحان (جلسه ۹)</div>
+          <h3 class="text-base sm:text-lg font-extrabold mb-3">چهار تعریف توان ظاهری سه‌فاز و جهت معکوس PF</h3>
+
+          <div class="space-y-2.5 mb-4 text-xs">
+            <div>
+              <div class="flex justify-between mb-1"><span><strong>S<sub>V</sub></strong> (برداری / Vector) — کوچکترین S</span><span class="text-emerald-500 font-bold">بیشترین PF<sub>V</sub></span></div>
+              <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500" style="width: 65%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span><strong>S<sub>A</sub></strong> (حسابی / Arithmetic: S<sub>a</sub>+S<sub>b</sub>+S<sub>c</sub>)</span><span class="text-sky-500 font-bold">PF<sub>A</sub></span></div>
+              <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-sky-500" style="width: 76%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span><strong>S<sub>E</sub></strong> (مؤثر / Effective RMS)</span><span class="text-amber-500 font-bold">PF<sub>E</sub></span></div>
+              <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-amber-500" style="width: 87%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span><strong>S<sub>S</sub></strong> (سیستم / System) ★ معیار صنعت</span><span class="text-rose-500 font-bold">سخت‌گیرانه‌ترین PF<sub>S</sub></span></div>
+              <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-rose-500" style="width: 100%"></div></div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs leading-relaxed">
+            <strong>⚠️ بحران بانک خازنی:</strong> چون <span class="ltr-math font-bold">X<sub>C</sub>=1/nωC</span> است، خازن در فرکانس هارمونیک‌های ۳، ۵ و ۷ مثل مسیر کم‌امپدانس عمل کرده و می‌سوزد. <strong>فیوز تأخیری یا خازن 440V</strong> فقط در برابر گذراها مقاوم است و هارمونیک ماندگار را حل نمی‌کند!
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 is-golden">
+          <h3 class="text-base sm:text-lg font-extrabold mb-3">🔬 ۳ نتیجه طلایی از مثال‌های سه‌فاز (Case 1 تا 10)</h3>
+          <div class="space-y-3 text-xs sm:text-sm leading-relaxed">
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <strong class="text-amber-500">۱. شگفتی Case 1 تا 4 (بار مقاومتی محض + ولتاژ سینوسی):</strong>
+              حتی بدون سلف، خازن یا هارمونیک، <strong>عدم تعادل به تنهایی</strong> باعث چرخش توان راکتیو بین فازها و افت PF می‌شود! وصل سیم نول باعث <span class="ltr-math font-bold">PF<sub>A</sub>=PF<sub>E</sub>=1</span> می‌شود اما <span class="ltr-math font-bold">PF<sub>S</sub></span> همچنان زیر ۱ می‌ماند.
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <strong class="text-rose-500">۲. عدم تعادل اغلب از هارمونیک مخرب‌تر است! (Case 5 تا 10):</strong>
+              تلفات خط تابع <span class="ltr-math font-bold">P<sub>L</sub> ∝ 1/PF²</span> است و مقایسه عددی نشان می‌دهد <strong>عدم تعادل (Unbalance)</strong> اغلب بیشتر از خود هارمونیک‌ها تلفات خط را بالا می‌برد.
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <strong class="text-sky-500">۳. دو روی سکه سیم نول:</strong>
+              سیم نول با مسیر برگشت برای توالی صفر و مضارب ۳ اثر عدم تعادل را کم می‌کند؛ اما <strong>شیفت نقطه خنثی (Neutral Shift)</strong> در 150Hz و 250Hz می‌تواند موتور سه‌فاز را حتی در <strong>بی‌باری</strong> داغ کند!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: CHAPTER 5 & DUGAN (PT/CT, SUBSYSTEMS, FAULTS, CASES)           -->
+    <!-- ===================================================================== -->
+    <section id="tab-ch5" class="tab-panel hidden space-y-6">
+
+      <!-- 1. Interactive PT Bandwidth Chart + CT Rules + 5 Non-Conventional Sensors -->
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/50 p-5 is-golden">
+          <div class="mb-3">
+            <h2 class="text-base sm:text-xl font-extrabold">📉 افت پاسخ فرکانسی PT با افزایش سطح ولتاژ (جلسه ۱۰)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">اسلایدر فرکانس را حرکت بده و ببین پست 400kV چطور هارمونیک‌ها را حذف و شبکه آلوده را پاک نشان می‌دهد!</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3 mb-3">
+            <canvas id="ptCanvas" height="190"></canvas>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-2xl">
+            <span class="text-xs font-bold shrink-0">فرکانس تست:</span>
+            <input id="ptFreqSlider" type="range" min="50" max="1000" step="50" value="500" class="flex-1" oninput="updatePTChart()"/>
+            <strong id="ptFreqVal" class="ltr-math text-sm text-amber-500 w-16 text-left">500 Hz</strong>
+          </div>
+          <div id="ptReadout" class="grid grid-cols-3 gap-2 mt-3 text-center text-xs"></div>
+
+          <div class="mt-3 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs leading-relaxed">
+            <strong>⚡ ایمنی حیاتی CVT / CVD:</strong> روی خازن بزرگ‌تر پایینی (<span class="ltr-math">C<sub>2</sub></span>) ولتاژ کمتری می‌افتد؛ اما حتماً باید از <strong>ترانس ولتاژ مغناطیسی ایزولاسیون (Isolation VT)</strong> استفاده کرد؛ چون اگر <span class="ltr-math">C<sub>2</sub></span> مدار باز شود، کل ولتاژ فشارقوی مستقیماً به دستگاه و اپراتور منتقل می‌شود!
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <!-- 4 CT Golden Rules -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 is-golden">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-base font-extrabold">🧲 ۴ توصیه طلایی CT متعارف</h3>
+              <span class="text-[11px] px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-500 font-bold ltr-math">1A = 25× کم‌تلفات‌تر</span>
+            </div>
+            <ol class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 list-decimal list-inside leading-relaxed">
+              <li><strong>بالاترین نسبت تبدیل:</strong> در CT چندثانویه (کاهش جریان مغناطیس‌کنندگی و خطا).</li>
+              <li><strong>حداقل امپدانس بردن (Burden):</strong> ایده‌آل نزدیک به صفر.</li>
+              <li><strong>بردن مقاومتی (حداکثر PF):</strong> پرهیز از سیم‌کشی طولانی (اندوکتانس پارازیتی تا رنج μH).</li>
+              <li><strong>کالیبراسیون دوره‌ای:</strong> اتصال کوتاه خواص هسته را تغییر می‌دهد ← ضریب تصحیح.</li>
+            </ol>
+            <div class="mt-2.5 text-[11px] text-amber-600 dark:text-amber-400 font-bold">
+              قانون «۵ و ۵» در IEC 61000: حداکثر خطای CT/PT برابر 5% دامنه و 5° فاز. (CT معمولی در هارمونیک ۵ ممکن است 7% به‌جای 17% واقعی بخواند!)
+            </div>
+          </div>
+
+          <!-- 5 Non-Conventional Current Sensors -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 is-golden">
+            <h3 class="text-base font-extrabold mb-2.5">🚀 ۵ سنسور جریان غیرمتعارف (بدون هسته آهنی)</h3>
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                <strong class="text-amber-500">۱. کویل روگوفسکی (Rogowski Coil) ★:</strong> هسته هوا (بدون اشباع)، منعطف/چنگکی، حتی <strong>قابل طراحی روی PCB</strong>!
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong class="text-sky-500">۲. اثر هال (Hall Effect):</strong> نیمه‌هادی؛ سنجش هم‌زمان <strong>AC و DC</strong> (آمپرمتر چنگکی دقیق).
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong class="text-emerald-500">۳. نوری پسیو (اثر فاراده):</strong> چرخش پلاریزاسیون نور؛ ایزولاسیون HV و ضد EMI.
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong class="text-purple-500">۴. سیستم‌های اکتیو:</strong> دارای تقویت‌کننده (Amplifier) و حذف نویز.
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+                <strong class="text-rose-500">۵. سیم‌پیچ جستجوگر (Search Coil):</strong> حلقه بسته در مسیر فلو (<span class="ltr-math">e ∝ dφ/dt</span>) در ماشین‌های الکتریکی.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 3 Subsystems of PQ Monitor + Distributed + Dugan -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border-2 border-amber-500/50 p-5 sm:p-6 is-golden">
+        <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[11px] font-black mb-1.5">🌟 سؤال مهم امتحان (جلسات ۱۱ و ۱۲)</div>
+        <h2 class="text-lg sm:text-xl font-black mb-4">معماری سه زیرسیستم آنالایزر کیفیت توان + پردازش توزیع‌شده و دوگان</h2>
+
+        <div class="grid md:grid-cols-3 gap-4 mb-5 text-xs">
+          <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30 space-y-2">
+            <div class="font-black text-sm text-sky-500">۱. ورودی و ADC (Conditioning)</div>
+            <ul class="space-y-1 text-slate-600 dark:text-slate-300 list-disc list-inside">
+              <li>نرخ نمونه‌برداری بالا (kHz تا MHz)</li>
+              <li>محدوده دینامیکی وسیع (بدون Clipping)</li>
+              <li>تفکیک‌پذیری و فیلتر <strong>Anti-Aliasing</strong></li>
+              <li>مقاومت در برابر <strong>EMI</strong> محیط پست</li>
+              <li><strong>هم‌زمانی دقیق فاز V و I</strong> (حیاتی برای P و Q)</li>
+              <li>ماژولار + Auto-Ranging و Self-Calibration</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30 space-y-2">
+            <div class="font-black text-sm text-purple-500">۲. پردازش و حافظه (DSP & Storage)</div>
+            <ul class="space-y-1 text-slate-600 dark:text-slate-300 list-disc list-inside">
+              <li>سرعت بالای <strong>FLOPS / MIPS</strong> و پردازش موازی</li>
+              <li>معماری حافظه پرسرعت و غیرفرار کافی</li>
+              <li>سفارشی‌سازی فرمول‌ها و شرایط تریگر</li>
+              <li>سیستم‌عامل بلادرنگ (<strong>RTOS</strong>) بدون وقفه</li>
+              <li>رعایت استانداردهای ایمنی و <strong>امنیت سایبری</strong></li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+            <div class="font-black text-sm text-emerald-500">۳. رابط کاربری (GUI / HMI)</div>
+            <ul class="space-y-1 text-slate-600 dark:text-slate-300 list-disc list-inside">
+              <li>نمایش گرافیکی (موج، طیف، <strong>CBEMA/ITIC</strong>)</li>
+              <li>کنترل یکپارچه (HMI)</li>
+              <li>پایش، تنظیم و <strong>ریست از راه دور (Remote)</strong></li>
+              <li>خروجی مستقیم <strong>Word و Excel</strong></li>
+              <li>جستجو و بازیابی سریع در دیتای حجیم</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="font-extrabold text-sm text-amber-500">🌐 متمرکز در برابر توزیع‌شده + هم‌زمانی GPS</div>
+            <p class="leading-relaxed">
+              • <strong>متمرکز (سنتی):</strong> کابل مسی آنالوگ طولانی به اتاق کنترل ← افت و حساس به EMI.<br/>
+              • <strong>توزیع‌شده (مدرن ★):</strong> دیجیتال‌سازی در فیلد (Local ADC) + انتقال با <strong>فیبر نوری</strong> ← ضد EMI و دقیق.<br/>
+              • <strong>هم‌زمانی:</strong> داخلی (کریستال برای هم‌فازی V و I) + جغرافیایی با <strong>GPS</strong> (دقت زیر میلی‌ثانیه برای کشف منشأ حوادث زنجیره‌ای؛ ۱۳ دستگاه مرزی در فارس).<br/>
+              • <strong>پروژه ملی ایران:</strong> Class A، سقف عملی هارمونیک <strong>۲۳ تا ۲۵</strong>، معیار <strong>۹۵٪ انطباق</strong>، شناسنامه PQ صنایع جدید. (بودجه EPC: مهندسی ۵-۱۲٪، خرید ۶۵-۷۰٪، اجرا ۲۰-۲۵٪).
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="font-extrabold text-sm text-rose-500">⚡ مقدمه کتاب دوگان (Dugan): هم‌زمانی قطعی و Sag</div>
+            <svg viewBox="0 0 360 112" class="w-full h-auto rounded-xl bg-slate-950 p-2 border border-slate-800">
+              <rect x="18" y="44" width="36" height="24" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="36" y="60" fill="#38bdf8" font-size="9" text-anchor="middle">ترانس</text>
+              <line x1="54" y1="56" x2="94" y2="56" stroke="#94a3b8" stroke-width="2"/>
+              <line x1="94" y1="20" x2="94" y2="94" stroke="#fbbf24" stroke-width="4"/>
+              <text x="94" y="13" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">باس PCC</text>
+              <line x1="94" y1="32" x2="138" y2="32" stroke="#f87171" stroke-width="2"/>
+              <rect x="138" y="24" width="24" height="16" rx="3" fill="#7f1d1d" stroke="#ef4444"/>
+              <text x="150" y="35" fill="#fff" font-size="8" text-anchor="middle">CB1</text>
+              <line x1="162" y1="32" x2="220" y2="32" stroke="#f87171" stroke-width="2"/>
+              <text x="230" y="36" fill="#ef4444" font-size="14" font-weight="bold">⚡</text>
+              <text x="296" y="35" fill="#fca5a5" font-size="9.5" text-anchor="middle">فیدر ۱: Interruption (&lt;0.1pu)</text>
+              <line x1="94" y1="80" x2="138" y2="80" stroke="#34d399" stroke-width="2"/>
+              <rect x="138" y="72" width="24" height="16" rx="3" fill="#064e3b" stroke="#10b981"/>
+              <text x="150" y="83" fill="#fff" font-size="8" text-anchor="middle">CB2</text>
+              <line x1="162" y1="80" x2="220" y2="80" stroke="#34d399" stroke-width="2"/>
+              <text x="290" y="83" fill="#6ee7b7" font-size="9.5" text-anchor="middle">فیدر ۲ سالم: Voltage Sag!</text>
+            </svg>
+            <p class="leading-relaxed">
+              ۸۰-۹۰٪ خسارات صنعتی از Sag و Interruption است. مدت زمان Sag روی فیدر ۲ سالم دقیقاً برابر <strong>زمان پاک‌سازی خطا (Fault Clearing Time)</strong> توسط کلید CB1 است.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Real-World Industrial Case Studies Gallery -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 is-golden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold">🕵️‍♂️ گالری پرونده‌های صنعتی واقعی دکتر فرجاه</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">استاد وقت زیادی روی این پرونده‌ها گذاشته‌اند؛ کلید پاسخ به سؤالات تحلیلی امتحان!</p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-400 font-bold">۳ اصل طلایی عیب‌یابی: ۸۰-۹۰٪ ریشه ساده | تغییرات اخیر | تفکیک (Segregation)</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs" id="casesGrid">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 6: 10-QUESTION GOLDEN INTERACTIVE EXAM                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-6">
+      <!-- Quiz Header & Live Scoreboard -->
+      <div class="rounded-3xl bg-gradient-to-bl from-indigo-950 via-slate-900 to-slate-950 text-white p-5 sm:p-6 border border-indigo-500/40 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold mb-2">
+              📝 آزمون نهایی شب امتحان — ۱۰ سؤال منتخبِ «۱۰٪ طلایی»
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black">آزمون ۱۰ سؤالی کیفیت توان (مفهومی، تحلیلی و محاسباتی)</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              هر سؤال دقیقاً از مهم‌ترین بخش‌های پرتأکید استاد طراحی شده است. پاسخ را بزن تا بلافاصله تحلیل کامل و نمره نهایی‌ات را ببینی!
+            </p>
+          </div>
+
+          <div class="flex items-center gap-4 bg-white/10 border border-white/15 px-4 py-3 rounded-2xl">
+            <div class="text-center">
+              <div class="text-[11px] text-slate-300">پاسخ داده</div>
+              <div id="qAnswered" class="text-lg font-black ltr-math">0/10</div>
+            </div>
+            <div class="w-px h-8 bg-white/20"></div>
+            <div class="text-center">
+              <div class="text-[11px] text-emerald-300">درست</div>
+              <div id="qCorrect" class="text-lg font-black text-emerald-400 ltr-math">0</div>
+            </div>
+            <div class="w-px h-8 bg-white/20"></div>
+            <div class="text-center">
+              <div class="text-[11px] text-amber-300">نمره از ۲۰</div>
+              <div id="qGrade20" class="text-xl font-black text-amber-400 ltr-math">0.0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setQuizFilter('all')" id="qf-all" class="qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition">همه ۱۰ سؤال</button>
+            <button onclick="setQuizFilter('wrong')" id="qf-wrong" class="qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition">❌ مرور غلط‌ها</button>
+          </div>
+          <button onclick="resetQuiz()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200 hover:bg-rose-500 hover:text-white transition">
+            🔄 شروع مجدد آزمون
+          </button>
+        </div>
+      </div>
+
+      <!-- Completion Summary Card -->
+      <div id="quizSummaryBox" class="hidden rounded-3xl bg-gradient-to-l from-emerald-600 to-teal-700 text-white p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-black" id="summaryTitle">آفرین! آزمون را تمام کردی 🎉</h3>
+            <p class="text-sm text-emerald-100 mt-1" id="summarySubtitle"></p>
+          </div>
+          <div class="text-center bg-black/20 px-5 py-3 rounded-2xl">
+            <div class="text-xs text-emerald-100">نمره نهایی تو</div>
+            <div class="text-3xl font-black ltr-math" id="summaryFinalGrade">20 / 20</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="quizContainer" class="space-y-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. APPLICATION STATE & STRUCTURED CONTENT
+    ========================================================================= */
+    const state = {
+      activeTab: 'golden',
+      goldenMode: false,
+      checkedTopics: JSON.parse(localStorage.getItem('pq_checked_v2') || '[]'),
+      activePhenom: 'sag',
+      activeFlickerBlock: 2,
+      pfcCase: 'C',
+      pfcMethod: 'none',
+      quizFilter: 'all',
+      userAnswers: JSON.parse(localStorage.getItem('pq_quiz10_v1') || '{}'),
+    };
+
+    // 10 Golden Topics Checklist
+    const goldenTopics = [
+      { id: 'g1', title: 'منحنی تحمل ولتاژ ITIC / CBEMA (۷ ناحیه، کما زیر 20ms و مسئولیت حقوقی)', session: 'جلسه ۵ — 🌟 ۱۰٪ طلایی', tab: 'ch2', anchor: 'itic-lab' },
+      { id: 'g2', title: 'شاخص‌های THD استاندارد و وزنی (THD_ind سلفی/موتور و THD_cap خازنی)', session: 'جلسه ۶ — 🌟 ۱۰٪ طلایی', tab: 'ch2', anchor: 'thd-lab' },
+      { id: 'g3', title: 'بلوک دیاگرام ۵ مرحله‌ای فلیکرمتر IEC و فرمول‌های P_st / P_lt و CPF', session: 'جلسه ۷ — 🌟 ۱۰٪ طلایی', tab: 'ch2', anchor: 'flicker-lab' },
+      { id: 'g4', title: 'اصلاح ضریب توان زیر اعوجاج (Case A–D و شرط قطعی PF=1 معادل Case B)', session: 'جلسه ۸-۹ — 🌟 ۱۰٪ طلایی', tab: 'ch3', anchor: 'pfc-lab' },
+      { id: 'g5', title: 'نامساوی سه‌فاز S_V ≤ S_A ≤ S_E ≤ S_S (PF برعکس) + تلفات 1/PF² + Case 1–10', session: 'جلسه ۹ — 🌟 پرتأکید', tab: 'ch3', anchor: null },
+      { id: 'g6', title: '۷ تعریف توان (بودئانو، فرایز، شپرد، شارون، امانوئل) و بیانیه ۴ بندی امانوئل', session: 'جلسه ۸ — 🌟 پرتأکید', tab: 'ch3', anchor: null },
+      { id: 'g7', title: 'معماری ۶ بخشی IEC 61000 (به‌ویژه 4-30 Class A)، مرز 9kHz، IEEE 1159 و SARFI', session: 'جلسه ۳-۴-۶ — 🌟 پرتأکید', tab: 'ch2', anchor: null },
+      { id: 'g8', title: 'چرا ولتاژ خطا 0pu نیست؟ + ناچینگ (راکتانس سری) + توالی هارمونیک پنجم', session: 'جلسه ۲-۷ — 🌟 پرتأکید', tab: 'ch1', anchor: null },
+      { id: 'g9', title: 'پهنای باند PT در 400kV، ایمنی CVT، ۴ اصل CT و ۵ سنسور غیرمتعارف (روگوفسکی)', session: 'جلسه ۱۰ — 🌟 پرتأکید', tab: 'ch5', anchor: null },
+      { id: 'g10', title: '۳ زیرسیستم آنالایزر PQ + معماری توزیع‌شده (فیبر/GPS) + دوگان و پرونده‌های صنعتی', session: 'جلسه ۱۱-۱۲ — 🌟 پرتأکید', tab: 'ch5', anchor: null },
+    ];
+
+    // Chapter 1 Phenomena Details
+    const phenomData = {
+      sag: {
+        title: '📉 فروافتادگی ولتاژ (Voltage Sag / Dip)',
+        cause: 'خطا (Fault) روی فیدر مجاور یا راه‌اندازی موتورهای سنگین (جریان ۵ تا ۳۰ برابر نامی به مدت ۲۰ تا ۵۰ سیکل).',
+        diag: 'مکان‌یابی خطا در شبکه + پایش هماهنگی رله اصلی (240ms) و رله پشتیبان (300ms).',
+        mitig: 'بانک خازنی موازی کنار موتور، راه‌انداز ستاره-مثلث یا سافت‌استارتر.',
+      },
+      int: {
+        title: '⛔ قطعی کوتاه‌مدت (Brief Interruption)',
+        cause: 'خطای مستقیم روی فیدر و عملکرد کلید/رله (ولتاژ زیر 0.1 pu، از چند سیکل تا زیر ۱ دقیقه).',
+        diag: 'مثال کارخانه نساجی: یک فلش ۱ ثانیه‌ای باعث ۱ تا ۲ ساعت توقف و ضایعات کل پارچه می‌شود!',
+        mitig: 'سیستم UPS (تبدیل AC←DC←AC با باتری)، هماهنگی حفاظتی و بازبست خودکار.',
+      },
+      swell: {
+        title: '📈 برآمدگی ولتاژ (Voltage Swell)',
+        cause: 'وقوع خطای نامتقارن تک‌فاز به زمین (SLG Fault) ← ولتاژ دو فاز سالم بالا می‌رود (> 1.1 pu).',
+        diag: 'مدت زمان Swell دقیقاً برابر Fault Clearing Time است و سلامت رله‌ها را نشان می‌دهد.',
+        mitig: 'سیستم زمین (Grounding) مناسب و افزایش سرعت عمل رله‌های حفاظتی.',
+      },
+      osc: {
+        title: '〰️ گذرای نوسانی (کلیدزنی بانک خازنی)',
+        cause: 'ورود پله‌ای یا پشت‌سرهم (Back-to-Back) بانک خازنی ← نوسان میراشونده با فرکانس رزونانس.',
+        diag: 'گنجینه شناسایی سیستم! فرکانس نوسان ← اندوکتانس L و ظرفیت اتصال کوتاه؛ نرخ میرایی (τ=L/R) ← مقاومت R و تلفات بدون خاموشی!',
+        mitig: 'کلیدزنی کنترل‌شده در نقطه عبور از صفر (Zero-Crossing) و راکتور محدودکننده.',
+      },
+      imp: {
+        title: '⚡ گذرای ضربه‌ای / ایمپالس (Spike / PD)',
+        cause: 'تخلیه جزئی (Partial Discharge) در عایق ترانس/کابل یا اصابت صاعقه.',
+        diag: 'محل وقوع روی سیکل، دامنه و تکرار پالس‌های PD زنگ خطر خرابی قریب‌الوقوع ترانس یا نفوذ آب به مفصل کابل است.',
+        mitig: 'برق‌گیر (Surge Arrester) با ارت سالم، سرویس عایق و روش Edge Folding در بوشینگ.',
+      },
+      notch: {
+        title: '🪚 شکاف ولتاژ (Voltage Notching)',
+        cause: 'هم‌پوشانی کموتاسیون (Commutation Overlap) در یکسوساز ۶ پالسه تریستوری (۶ شکاف منظم در هر سیکل 20ms).',
+        diag: 'در ورودی یکسوساز تا صفر می‌افتد ولی در PCC کم‌عمق‌تر است. ۴ معیار: عمق، پهنا، سطح (عمق×پهنا) و موقعیت.',
+        mitig: 'نصب راکتانس سری (Series Line Reactor) برای محدودسازی جریان اتصال کوتاه لحظه هم‌پوشانی (نه برای اصلاح ضریب توان!).',
+      },
+      flicker: {
+        title: '💡 فلیکر و نوسان ولتاژ (مدولاسیون AM)',
+        cause: 'بارهای قطع و وصلی (Intermittent): کوره قوس الکتریکی (EAF - مخرب‌ترین)، جوشکاری و دستگاه برش.',
+        diag: 'ایجاد پوش (Envelope) شبیه رادیو AM روی حامل 50Hz ← تولید «بین‌هارمونیک‌ها». بیشترین حساسیت چشم: 0 تا 10Hz.',
+        mitig: 'اتصال مستقیم صنایع فولاد/کوره قوس به شبکه قوی انتقال (230/400kV) + جبرانساز سریع SVC/STATCOM.',
+      },
+    };
+
+    // Flickermeter 5 Blocks Details
+    const flickerBlocksInfo = {
+      1: '<strong>بلوک ۱ — تطبیق‌دهنده ولتاژ (Input Voltage Adapter):</strong> ولتاژ شبکه را به یک سطح مرجع استاندارد داخلی نرمالیزه و مقیاس‌بندی می‌کند تا تحلیل مستقل از سطح ولتاژ شبکه (230V، 20kV و...) باشد.',
+      2: '<strong>بلوک ۲ — دمدولاتور مربعی V² (مدل لامپ رشته‌ای):</strong> به دلیل رابطه <span class="ltr-math font-bold">P = V²/R</span>، شدت نور لامپ رشته‌ای با مجذور ولتاژ تغییر می‌کند. این بلوک مثل ذره‌بین موج را به توان ۲ می‌رساند تا پوش مدولاسیون دامنه (AM) را استخراج و تشدید کند.',
+      3: '<strong>بلوک ۳ — فیلتر میان‌گذر و وزنی (Band-Pass & Weighting Filter):</strong> مؤلفه DC و فرکانس دو برابر حامل (100Hz) را حذف کرده و روی باند حساسیت چشم انسان (اصلی‌ترین بازه 0 تا 10Hz با اوج حوالی 8.8Hz) وزن‌دهی دقیق انجام می‌دهد.',
+      4: '<strong>بلوک ۴ — توان دو و هموارسازی (مدل چشم و مغز انسان):</strong> رفتار غیرخطی ادراک چشم و حافظه کوتاه‌مدت مغز (ثابت زمانی حدود 300ms) را مدل می‌کند. خروجی این بلوک «حس لحظه‌ای فلیکر» است.',
+      5: '<strong>بلوک ۵ — تحلیلگر آماری CPF (استخراج P<sub>st</sub> و P<sub>lt</sub>):</strong> حس لحظه‌ای را در بازه ۱۰ دقیقه‌ای به سطوح L1..Ln تقسیم کرده و تابع احتمال تجمعی (<span class="ltr-math">CPF = Σt<sub>i</sub>/T</span>) می‌سازد. از ۵ صدک هموارشده مقدار <strong>P<sub>st</sub></strong> (۱۰ دقیقه) و از میانگین مکعبی ۱۲ بازه مقدار <strong>P<sub>lt</sub></strong> (۲ ساعت) به دست می‌آید.',
+    };
+
+    // Industrial Case Studies (Dr. Farjah)
+    const industrialCases = [
+      {
+        icon: '🧪', title: 'پتروشیمی شیراز (Load Segregation)', session: 'جلسه ۷',
+        problem: 'سوختن مکرر فیوزها و بانک خازنی پس از اتصال به شبکه.',
+        root: 'یکسوساز ۱۲ پالس 10MW واحد کلر روی همان فیدر مشترک بانک خازنی نصب شده بود.',
+        solution: 'جدا کردن فیدر یکسوساز و اتصال مستقیم آن به شین قوی 80MW نیروگاه («حوض بزرگ») بدون نیاز به فیلتر گران!'
+      },
+      {
+        icon: '🌧️', title: 'ترانس‌های دشمن‌زیاری فارس', session: 'جلسه ۴',
+        problem: 'سوختن چندین ترانس در اولین بارندگی پاییز با وجود برق‌گیر سالم.',
+        root: 'خشک بودن کامل خاک سنگلاخی پیش از اولین باران ← مقاومت بالای چاه ارت و عدم تخلیه جریان صاعقه.',
+        solution: 'آبیاری پای چاه‌های ارت پیش از اولین باران پاییزی (حل ۱۰۰٪ مشکل با هزینه ناچیز).'
+      },
+      {
+        icon: '🏦', title: 'بانک ملی خیابان زند شیراز', session: 'جلسه ۴',
+        problem: 'Shutdown مکرر کامپیوترهای شعبه بدون علت ظاهری.',
+        root: 'یک پایه لحیم لق روی برد کنترلر بانک خازنی (کلیدزنی هر ۲۰-۳۰ ثانیه) + تنظیم اشتباه UPS روی Cold Standby.',
+        solution: 'لحیم‌کاری همان یک پایه + تغییر مد UPS به Hot Standby.'
+      },
+      {
+        icon: '🌙', title: 'راز تریپ ترانس در ساعت ۱۱ شب', session: 'جلسه ۶',
+        problem: 'تریپ دادن عجیب ترانس پست هر شب حوالی ساعت ۱۱ در بارهای مختلف.',
+        root: 'عامل غیرفنی/انسانی! اپراتور شیفت شب برای خوابیدن، فن پرصدای ترانس را خاموش می‌کرد.',
+        solution: 'اصلاح انضباطی؛ همیشه قبل از پیچیده کردن تحلیل برق، عوامل انسانی و غیرفنی را بررسی کن.'
+      },
+      {
+        icon: '🏗️', title: 'کارخانه سیمان یاسوج (ارت قطع‌شده)', session: 'جلسه ۱۲',
+        problem: 'نوسان و تریپ‌های مکرر تجهیزات کنترلی کارخانه.',
+        root: 'تیغه لودر هنگام جاده‌سازی، سیم ارتینگ بین دو ساختمان را قطع کرده و رویش آسفالت ریخته بودند.',
+        solution: 'کشف از روی نشانه «آسفالت تازه» (اصل تغییرات اخیر) و وصل مجدد هادی ارت.'
+      },
+      {
+        icon: '🔌', title: 'مفصل کابل زیرزمینی (پهنای باند)', session: 'جلسه ۱۰',
+        problem: 'تریپ کارخانه پس از بارندگی؛ سنسور معمولی موج را کاملاً سینوسی پاک نشان می‌داد.',
+        root: 'نفوذ آب به مفصل کابل زیرزمینی و تخلیه الکتریکی سریع هر ۱۲ تا ۱۵ دقیقه.',
+        solution: 'شکار پالس‌های گذرای ریز با آمپرمتر پهنای باند بالا (€6000 در برابر €600) و تعمیر قبل از انفجار.'
+      },
+    ];
+
+    // 10 Curated Golden Exam Questions (Matching User's Exact Request!)
+    const quizQuestions = [
+      {
+        id: 1, session: 'جلسه ۵ — 🌟 ۱۰٪ طلایی (منحنی ITIC)',
+        q: 'یک افت ولتاژ به میزان 75% ولتاژ نامی به مدت 3 ثانیه در شبکه رخ داده است. طبق منحنی تحمل ولتاژ ITIC این نقطه در کدام ناحیه قرار می‌گیرد و مسئولیت/پیامد آن چیست؟',
+        options: [
+          'ناحیه ایمن (Safe)؛ تجهیز مصرف‌کننده موظف است بدون هیچ مشکلی به کار ادامه دهد.',
+          'ناحیه غیرمجاز پایینی (No Damage / Shutdown)؛ زیرا در بازه 0.5 تا 10 ثانیه حد مجاز 80% است و تجهیز بدون سوختن خاموش می‌شود.',
+          'ناحیه ممنوعه بالایی (Prohibited / Damage)؛ احتمال آسیب عایقی وجود دارد و مسئولیت با شرکت برق است.',
+          'ناحیه Dropout؛ به لطف خازن منبع تغذیه کامپیوتر (حالت کما) اصلاً احساس نمی‌شود.'
+        ],
+        ans: 1,
+        exp: 'در منحنی ITIC، بازه 20ms تا 0.5s تا 70% مجاز است؛ اما در بازه 0.5s تا 10s آستانه مجاز به 80% بالا می‌رود. بنابراین 75% به مدت 3 ثانیه زیر مرز 80% قرار گرفته و در ناحیه No Damage / Shutdown می‌افتد (خاموشی بدون سوختن تجهیز).'
+      },
+      {
+        id: 2, session: 'جلسه ۶ — 🌟 ۱۰٪ طلایی (THD وزنی)',
+        q: 'در پایش یک کارخانه، عدد THD معمولی بسیار بالا گزارش شده است؛ اما با بررسی شاخص‌های وزنی می‌بینیم THD_ind بسیار پایین و THD_cap بسیار بالاست. تحلیل مهندسی صحیح کدام است؟',
+        options: [
+          'آلودگی عمدتاً از هارمونیک‌های مرتبه پایین (سوم و پنجم) است و موتورهای القایی در خطر شدید هستند.',
+          'آلودگی عمدتاً از هارمونیک‌های مرتبه بالاست؛ خطر اصلی متوجه بانک‌های خازنی (X_C=1/nωC) بوده و برای موتورها و کل شبکه نگرانی شدیدی نیست.',
+          'دستگاه پایش خراب است زیرا از نظر ریاضی همواره باید THD_ind بزرگ‌تر از THD_cap باشد.',
+          'شبکه دچار عدم تعادل شدید در فرکانس 50Hz شده است.'
+        ],
+        ans: 1,
+        exp: 'در THD_ind دامنه‌ها بر n^α تقسیم می‌شوند (تأکید بر هارمونیک‌های پایین و موتورها)، ولی در THD_cap دامنه‌ها در n ضرب می‌شوند (تأکید بر هارمونیک‌های بالا و خازن‌ها). پایین بودن THD_ind و بالا بودن THD_cap نشان می‌دهد هارمونیک‌ها فرکانس بالا هستند و بانک خازنی در خطر سوختن است.'
+      },
+      {
+        id: 3, session: 'جلسه ۷ — 🌟 ۱۰٪ طلایی (فلیکرمتر IEC و P_lt)',
+        q: 'در بلوک دیاگرام ۵ مرحله‌ای فلیکرمتر استاندارد IEC 61000-4-15، وظیفه بلوک دوم (دمدولاتور مربعی V²) چیست و اگر در یک بازه ۲ ساعته تمام ۱۲ مقدار P_st برابر 2.0 باشند، مقدار P_lt چقدر می‌شود؟',
+        options: [
+          'شبیه‌سازی چشم و مغز انسان — P_lt = 24.0',
+          'شبیه‌سازی رفتار لامپ رشته‌ای (P=V²/R برای تشدید پوش مدولاسیون AM) — P_lt = 2.0',
+          'تحلیل آماری تابع احتمال تجمعی CPF — P_lt = 8.0',
+          'فیلتر کردن هارمونیک پنجم — P_lt = 0.5'
+        ],
+        ans: 1,
+        exp: 'بلوک دوم با توان دو رساندن ولتاژ (V²)، رفتار لامپ رشته‌ای (P=V²/R) را شبیه‌سازی می‌کند تا نوسانات دامنه (مدولاسیون AM) تشدید و استخراج شوند. همچنین طبق فرمول مکعبی P_lt = ∛[(1/12)Σ(P_st,i)³]، اگر همه ۱۲ عدد برابر 2 باشند، P_lt = ∛[(12×8)/12] = 2.0 است.'
+      },
+      {
+        id: 4, session: 'جلسه ۸ و ۹ — 🌟 ۱۰٪ طلایی (PFC زیر ولتاژ آلوده)',
+        q: 'در یک شبکه با ولتاژ غیرسینوسی و آلوده (مانند Case C یا D)، اگر با فیلتر اکتیو Type 3 تمام هارمونیک‌های جریان را حذف کنیم تا جریان کاملاً سینوسی و هم‌فاز با V₁ شود، چرا ضریب توان به 1.00 نمی‌رسد و تنها راه رسیدن به PF=1 چیست؟',
+        options: [
+          'به دلیل تلفات داخلی فیلتر اکتیو؛ تنها راه افزودن خازن بزرگ‌تر از مقدار بهینه است.',
+          'زیرا ضرب ولتاژ هارمونیکی در جریان اصلی سینوسی همچنان توان غیرفعال می‌سازد؛ تنها راه PF=1 کشیدن جریانی دقیقاً هم‌شکل و هم‌فاز با همان ولتاژ آلوده (معادل مقاومت خالص / Case B توسط UPQC) است.',
+          'زیرا در حضور هارمونیک، از نظر ریاضی هرگز نمی‌توان به PF=1 رسید.',
+          'زیرا ابتدا باید هارمونیک اول را با خازن بهینه جبران کرد و سپس جریان را سینوسی نمود.'
+        ],
+        ans: 1,
+        exp: 'یکی از مهم‌ترین نکات تحلیلی فصل ۳! سینوسی کردن جریان فقط زمانی PF=1 می‌دهد که ولتاژ شبکه هم سینوسی باشد (Case A). زیر ولتاژ آلوده، تنها راه PF=1 رفتار معادل مقاومت خالص (هم‌شکل و هم‌فاز شدن جریان با ولتاژ آلوده مانند Case B) است.'
+      },
+      {
+        id: 5, session: 'جلسه ۹ — 🌟 پرتأکید (توان ظاهری سه‌فاز و تلفات)',
+        q: 'در سیستم‌های سه‌فاز نامتعادل و هارمونیکی، کدام ترکیب درباره نامساوی توان ظاهری (S) و نتایج مثال‌های سه‌فاز (Case 1 تا 10) کاملاً صحیح است؟',
+        options: [
+          'S_S ≤ S_E ≤ S_A ≤ S_V  و هارمونیک همیشه از عدم تعادل در تلفات خط مخرب‌تر است.',
+          'S_V ≤ S_A ≤ S_E ≤ S_S (و PF دقیقاً برعکس)؛ عدم تعادل حتی در بار مقاومتی محض توان راکتیو ایجاد کرده و اغلب در افزایش تلفات خط (P_L ∝ 1/PF²) مخرب‌تر از هارمونیک است.',
+          'S_V ≤ S_A ≤ S_E ≤ S_S؛ و با وصل سیم نول در بار نامتعادل، PF_S نیز دقیقاً برابر 1 می‌شود.',
+          'تمام تعاریف توان ظاهری سه‌فاز در بار مقاومتی محض عدد یکسانی می‌دهند.'
+        ],
+        ans: 1,
+        exp: 'نامساوی همیشگی: S_V ≤ S_A ≤ S_E ≤ S_S و برعکس آن PF_V ≥ PF_A ≥ PF_E ≥ PF_S (معیار صنعت PF_S). در Case 1–4 عدم تعادل به‌تنهایی توان راکتیو می‌سازد (با وصل نول PF_A=PF_E=1 می‌شود ولی PF_S زیر ۱ می‌ماند) و در Case 5–10 عدم تعادل اغلب از هارمونیک مخرب‌تر است.'
+      },
+      {
+        id: 6, session: 'جلسه ۸ — 🌟 پرتأکید (امانوئل و فرایز)',
+        q: 'کدام تعریف توان به دلیل «حفظ P و Q₁ بنیادی (S²=S₁²+S_N²) و سازگاری با کنتورهای صنعت» محبوب‌ترین مدل است و کدام تعریف مستقیماً در حوزه زمان (بدون فوریه) کار کرده و بیشترین توان راکتیو را می‌دهد؟',
+        options: [
+          'محبوب صنعت: بودئانو — حوزه زمان و بیشترین Q: شپرد',
+          'محبوب صنعت: امانوئل (Emanuel) — حوزه زمان و بیشترین Q: فرایز (Fryze)',
+          'محبوب صنعت: شارون — حوزه زمان و بیشترین Q: امانوئل',
+          'محبوب صنعت: کاسترز و مور — حوزه زمان و بیشترین Q: بودئانو'
+        ],
+        ans: 1,
+        exp: 'امانوئل پایه استاندارد IEEE 1459 است و با تفکیک S₁ از S_N کنتورهای موجود را حفظ کرد (توان اکتیو هارمونیکی زیر 0.005 P₁ است بجز بارهای حرارتی). فرایز بدون تبدیل فوریه در حوزه زمان کار کرده و Q_F هم Q_B و هم D را در بر می‌گیرد (Q₁ ≤ [Q_B, S_X, S_Q] ≤ Q_F).'
+      },
+      {
+        id: 7, session: 'جلسات ۳، ۴ و ۶ — 🌟 پرتأکید (IEC 61000 و IEEE 1159)',
+        q: 'کدام گزینه درباره استانداردهای کیفیت توان، مرز فرکانسی IEC و دسته‌بندی IEEE 1159 کاملاً درست است؟',
+        options: [
+          'مرز IEC برابر 50 kHz است؛ دستگاه بازرسی حقوقی باید Class C باشد؛ و افت به 0.07 pu به مدت 10 ثانیه Temporary Sag است.',
+          'مرز IEC برابر 9 kHz (حدود ۹۰٪ کل کیفیت توان زیر آن و هدایتی است)؛ دستگاه بازرسی حقوقی باید IEC 61000-4-30 Class A باشد؛ و افت به 0.07 pu به مدت 10 ثانیه Temporary Interruption است.',
+          'حد مجاز THD در شبکه انتقال 5% و در شبکه توزیع 3% است؛ و بازه 30 سیکل تا 3 ثانیه مربوط به STARFI است.',
+          'زیر 1 دقیقه تغییرات بلندمدت محسوب شده و نام Sag به Undervoltage تغییر می‌کند.'
+        ],
+        ans: 1,
+        exp: 'مرز IEC برابر 9 kHz است؛ بخش ۴ استاندارد 61000 مربوط به تست و اندازه‌گیری (4-30 Class A برای داوری و بازرسی) است؛ و در IEEE 1159 دامنه زیر 0.1 pu قطعی (Interruption) و مدت 3s تا 1min موقتی (Temporary) است ← Temporary Interruption.'
+      },
+      {
+        id: 8, session: 'جلسات ۲ و ۷ — 🌟 پرتأکید (ولتاژ خطا، ناچینگ و هارمونیک ۵)',
+        q: 'چرا ولتاژ در لحظه اتصال کوتاه هرگز دقیقاً صفر پریونیت نمی‌شود، هدف از نصب «راکتانس سری» در ناچینگ چیست و چرا هارمونیک پنجم مزمن‌ترین آلودگی شبکه است؟',
+        options: [
+          'فقط خطای PT — راکتانس سری برای اصلاح ضریب توان — هارمونیک پنجم توالی صفر دارد.',
+          'وجود مقاومت خطا/ارت و تغذیه برگشتی موتورهای القایی — راکتانس سری برای محدودسازی جریان اتصال کوتاه لحظه هم‌پوشانی (نه PFC) — هارمونیک سوم در Δ-Y محبوس شده و پنجم (یکسوساز ۶ پالسه، توالی منفی) باقی می‌ماند.',
+          'عملکرد خازن‌ها — راکتانس سری برای حذف فلیکر — هارمونیک پنجم توالی مثبت دارد.',
+          'اینرسی توربین نیروگاه — راکتانس سری برای کاهش ولتاژ — هارمونیک پنجم ناشی از لامپ رشته‌ای است.'
+        ],
+        ans: 1,
+        exp: 'هر سه نکته از تأکیدات مستقیم استاد در جلسات ۲ و ۷ است: (۱) افت روی R_f/ارت + تزریق برگشتی موتورهای القایی؛ (۲) راکتانس سری جریان اتصال کوتاه لحظه Commutation Overlap را محدود می‌کند؛ (۳) مرتبه ۳ در مثلث ترانس Δ-Y محبوس می‌شود ولی مرتبه ۵ (توالی منفی، گشتاور معکوس) می‌ماند و نیمه‌شب خطرناک‌تر است.'
+      },
+      {
+        id: 9, session: 'جلسه ۱۰ — 🌟 پرتأکید (PT 400kV، ایمنی CVT و سنسورها)',
+        q: 'در پایش کیفیت توان پست‌های فشارقوی، کدام گزاره درباره پاسخ فرکانسی PT، ایمنی CVT، تلفات CT 1A و کویل روگوفسکی کاملاً صحیح است؟',
+        options: [
+          'PT پست 400kV بیشترین پهنای باند را دارد؛ CT یک آمپر 5 برابر کم‌تلفات‌تر است؛ روگوفسکی هسته آهنی دارد.',
+          'با افزایش سطح ولتاژ (400kV) پهنای باند PT به شدت کم شده و هارمونیک‌ها را حذف می‌کند؛ در CVT ترانس ایزولاسیون از انتقال HV هنگام باز شدن C₂ جلوگیری می‌کند؛ CT 1A دقیقاً 25 برابر کم‌تلفات‌تر است؛ و روگوفسکی هسته هوا (بدون اشباع و قابل چاپ روی PCB) است.',
+          'قانون ۵ و ۵ مربوط به 5A و 5Hz است؛ و سنسور اثر هال فقط جریان AC را اندازه می‌گیرد.',
+          'در CT متعارف باید کمترین نسبت تبدیل و بیشترین بردن سلفی انتخاب شود.'
+        ],
+        ans: 1,
+        exp: 'مرور طلایی جلسه ۱۰: پارازیت بیشتر در 400kV ← افت شدید پهنای باند PT؛ ایزولاسیون مغناطیسی در CVT برای ایمنی هنگام Open-Circuit شدن C₂؛ نسبت تلفات R·I² برای 5A به 1A برابر 25؛ و کویل روگوفسکی بدون هسته آهنی و بدون اشباع است.'
+      },
+      {
+        id: 10, session: 'جلسات ۱۱ و ۱۲ — 🌟 پرتأکید (۳ زیرسیستم، توزیع‌شده و دوگان)',
+        q: 'کدام ترکیب درباره «زیرسیستم‌های آنالایزر PQ»، «معماری پست مدرن» و «مکانیزم خطا در کتاب دوگان (Dugan)» صحیح است؟',
+        options: [
+          'فیلتر Anti-Aliasing و هم‌زمانی V و I در زیرسیستم GUI قرار دارند؛ معماری متمرکز ضد EMI است؛ و خطای فیدر ۱ باعث Swell روی فیدر ۲ سالم می‌شود.',
+          'فیلتر Anti-Aliasing و هم‌زمانی دقیق فاز V و I در زیرسیستم ۱ (ورودی/ADC) قرار دارند؛ معماری توزیع‌شده (ADC در فیلد + فیبر نوری + GPS) ضد EMI است؛ و خطای فیدر ۱ باعث قطعی روی فیدر ۱ و Voltage Sag روی فیدر ۲ سالم به مدت Fault Clearing Time می‌شود.',
+          'RTOS و پردازش موازی در زیرسیستم ۱ هستند؛ و در عیب‌یابی صنعتی ۹۰٪ مشکلات ریشه بسیار پیچیده ریاضی دارند.',
+          'هم‌زمانی داخلی (کریستال) برای کشف منشأ حوادث زنجیره‌ای بین دو استان مختلف کافی است.'
+        ],
+        ans: 1,
+        exp: 'خلاصه طلایی جلسات ۱۱ و ۱۲: زیرسیستم ۱ (ورودی/ADC: Anti-Aliasing، EMI، هم‌زمانی فاز V و I)، زیرسیستم ۲ (DSP/RTOS)، زیرسیستم ۳ (GUI/Remote/Word-Excel). معماری توزیع‌شده با فیبر نوری ضد EMI است، GPS برای هم‌زمانی جغرافیایی بین پست‌هاست، و طبق دوگان خطای فیدر ۱ تا زمان پاک‌سازی (Fault Clearing Time) روی فیدر ۲ سالم Voltage Sag می‌سازد.'
+      },
+    ];
+
+    /* =========================================================================
+       2. NAVIGATION, THEME & GOLDEN 10% FOCUS MODE
+    ========================================================================= */
+    function switchTab(tabId, scrollAnchor = null) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isMe = btn.dataset.tab === tabId;
+        if (btn.dataset.tab === 'quiz') {
+          btn.className = isMe
+            ? 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black transition-all bg-gradient-to-l from-amber-500 to-orange-500 text-slate-950 shadow-lg'
+            : 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-l from-indigo-600 to-violet-600 text-white shadow-md';
+        } else {
+          btn.className = isMe
+            ? 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black transition-all bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+            : 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800';
+        }
+      });
+
+      // Redraw responsive canvases after tab becomes visible
+      setTimeout(() => {
+        if (tabId === 'ch1') drawPhenomCanvas();
+        if (tabId === 'ch2') { updateITIC(); updateTHD(); }
+        if (tabId === 'ch3') drawPFCCanvas();
+        if (tabId === 'ch5') updatePTChart();
+        if (scrollAnchor) {
+          const el = document.getElementById(scrollAnchor);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 40);
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleGoldenMode() {
+      state.goldenMode = !state.goldenMode;
+      document.body.classList.toggle('golden-mode-active', state.goldenMode);
+      const btn = document.getElementById('goldenModeBtn');
+      if (state.goldenMode) {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-black border transition-all cursor-pointer bg-amber-500 border-amber-400 text-slate-950 shadow-lg shadow-amber-500/30';
+        btn.innerHTML = '<span>🌟</span><span>فوکوس ۱۰٪ فعال است</span>';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20';
+        btn.innerHTML = '<span>🌟</span><span>فوکوس ۱۰٪ طلایی</span>';
+      }
+    }
+
+    /* =========================================================================
+       3. GOLDEN CHECKLIST & READINESS PROGRESS
+    ========================================================================= */
+    function renderChecklist() {
+      const container = document.getElementById('goldenChecklist');
+      container.innerHTML = goldenTopics.map(item => {
+        const checked = state.checkedTopics.includes(item.id);
+        return `
+          <div class="flex items-start justify-between gap-2 p-3 rounded-2xl border transition-all ${
+            checked
+              ? 'bg-emerald-500/10 border-emerald-500/40'
+              : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'
+          }">
+            <label class="flex items-start gap-2.5 cursor-pointer flex-1">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')"
+                class="mt-1 w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0"/>
+              <div>
+                <div class="text-xs sm:text-sm font-bold ${checked ? 'line-through opacity-70' : ''}">${item.title}</div>
+                <div class="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5">${item.session}</div>
+              </div>
+            </label>
+            <button onclick="switchTab('${item.tab}', ${item.anchor ? `'${item.anchor}'` : 'null'})"
+              class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-slate-950 text-[11px] font-bold transition">
+              مطالعه ←
+            </button>
+          </div>
+        `;
+      }).join('');
+      updateHeaderProgress();
+    }
+
+    function toggleCheck(id) {
+      if (state.checkedTopics.includes(id)) {
+        state.checkedTopics = state.checkedTopics.filter(x => x !== id);
+      } else {
+        state.checkedTopics.push(id);
+      }
+      localStorage.setItem('pq_checked_v2', JSON.stringify(state.checkedTopics));
+      renderChecklist();
+    }
+
+    function updateHeaderProgress() {
+      const pct = Math.round((state.checkedTopics.length / goldenTopics.length) * 100);
+      document.getElementById('headerProgressBar').style.width = pct + '%';
+      document.getElementById('headerProgressText').textContent = pct + '%';
+    }
+
+    /* =========================================================================
+       4. CHAPTER 1: INTERACTIVE PHENOMENA WAVEFORM LAB
+    ========================================================================= */
+    function selectPhenom(p) {
+      state.activePhenom = p;
+      document.querySelectorAll('.phenom-btn').forEach(btn => {
+        const active = btn.dataset.p === p;
+        btn.className = active
+          ? 'phenom-btn px-3 py-2 rounded-xl text-xs font-black border transition-all bg-amber-500 border-amber-400 text-slate-950 shadow'
+          : 'phenom-btn px-3 py-2 rounded-xl text-xs font-bold border transition-all bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-amber-500/60';
+      });
+      const d = phenomData[p];
+      document.getElementById('phenomInfo').innerHTML = `
+        <div class="font-extrabold text-base text-amber-500">${d.title}</div>
+        <div><strong class="text-sky-500">علت فیزیکی:</strong> ${d.cause}</div>
+        <div><strong class="text-emerald-500">کاربرد تشخیصی / نکته:</strong> ${d.diag}</div>
+        <div><strong class="text-purple-400">راهکار (Mitigation):</strong> ${d.mitig}</div>
+      `;
+      drawPhenomCanvas();
+    }
+
+    function drawPhenomCanvas() {
+      const canvas = document.getElementById('phenomCanvas');
+      if (!canvas || !canvas.parentElement) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.parentElement.clientWidth - 24;
+      const h = 210;
+      if (w <= 0) return;
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const mid = h / 2;
+      const amp = h * 0.34;
+
+      // Subtle technical grid
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      ctx.strokeStyle = '#334155';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const p = state.activePhenom;
+      const cycles = p === 'notch' ? 2 : (p === 'flicker' ? 12 : 7);
+
+      // Draw AM Envelope for Flicker
+      if (p === 'flicker') {
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.8)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        for (const sign of [1, -1]) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x++) {
+            const t = x / w;
+            const env = 0.78 + 0.25 * Math.sin(2 * Math.PI * 2.2 * t);
+            const y = mid - sign * amp * env;
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+
+      // Draw Signal Waveform
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const t = x / w;
+        const theta = 2 * Math.PI * cycles * t;
+        let val = Math.sin(theta);
+
+        if (p === 'sag' && t > 0.3 && t < 0.7) val *= 0.42;
+        else if (p === 'int' && t > 0.32 && t < 0.68) val *= 0.05; // Realistic non-zero fault voltage
+        else if (p === 'swell' && t > 0.3 && t < 0.7) val *= 1.32;
+        else if (p === 'osc' && t > 0.32) {
+          const dt = t - 0.32;
+          val += 0.75 * Math.exp(-dt * 11) * Math.sin(2 * Math.PI * 45 * dt);
+        } else if (p === 'imp') {
+          if (Math.abs(t - 0.48) < 0.012) val += 0.95 * (1 - Math.abs(t - 0.48) / 0.012);
+          if (Math.abs(t - 0.76) < 0.009) val += 0.7 * (1 - Math.abs(t - 0.76) / 0.009);
+        } else if (p === 'notch') {
+          const cycPos = (t * cycles) % 1;
+          const notchLocs = [0.08, 0.25, 0.42, 0.58, 0.75, 0.92];
+          for (const loc of notchLocs) {
+            const d = Math.abs(cycPos - loc);
+            if (d < 0.018) {
+              const depth = (loc === 0.25 || loc === 0.75) ? 0.92 : 0.38;
+              val *= (1 - depth * (1 - d / 0.018));
+            }
+          }
+        } else if (p === 'flicker') {
+          const env = 0.78 + 0.25 * Math.sin(2 * Math.PI * 2.2 * t);
+          val *= env;
+        }
+
+        const y = mid - val * amp;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    /* =========================================================================
+       5. CHAPTER 2: ITIC / CBEMA INTERACTIVE SIMULATOR
+    ========================================================================= */
+    function sliderToMs(s) {
+      const logMin = Math.log10(0.1);
+      const logMax = Math.log10(20000);
+      return Math.pow(10, logMin + (s / 100) * (logMax - logMin));
+    }
+
+    function formatDuration(ms) {
+      if (ms < 1) return ms.toFixed(2) + ' ms';
+      if (ms < 1000) return Math.round(ms) + ' ms';
+      return (ms / 1000).toFixed(2) + ' s';
+    }
+
+    function setITICPreset(volt, timeSliderVal) {
+      document.getElementById('iticVoltSlider').value = volt;
+      document.getElementById('iticTimeSlider').value = timeSliderVal;
+      updateITIC();
+    }
+
+    function updateITIC() {
+      const v = Number(document.getElementById('iticVoltSlider').value);
+      const s = Number(document.getElementById('iticTimeSlider').value);
+      const ms = sliderToMs(s);
+
+      document.getElementById('iticVoltVal').textContent = v + '%';
+      document.getElementById('iticTimeVal').textContent = formatDuration(ms);
+
+      // Compute exact ITIC boundaries
+      let upperLimit = 110;
+      if (ms < 1) upperLimit = 200 + (1 - ms) * 300;
+      else if (ms <= 3) upperLimit = 140;
+      else if (ms <= 500) upperLimit = 120;
+      else upperLimit = 110;
+
+      let lowerLimit = 90;
+      if (ms < 20) lowerLimit = 0;
+      else if (ms <= 500) lowerLimit = 70;
+      else if (ms <= 10000) lowerLimit = 80;
+      else lowerLimit = 90;
+
+      // Map duration onto SVG x coordinates
+      let px = 110;
+      if (ms <= 1) px = 110 + ((Math.log10(ms) - (-1)) / 1) * 50;
+      else if (ms <= 3) px = 160 + ((Math.log10(ms) - 0) / Math.log10(3)) * 85;
+      else if (ms <= 20) px = 245 + ((Math.log10(ms) - Math.log10(3)) / (Math.log10(20) - Math.log10(3))) * 70;
+      else if (ms <= 500) px = 315 + ((Math.log10(ms) - Math.log10(20)) / (Math.log10(500) - Math.log10(20))) * 145;
+      else if (ms <= 10000) px = 460 + ((Math.log10(ms) - Math.log10(500)) / (Math.log10(10000) - Math.log10(500))) * 85;
+      else px = 545 + ((Math.log10(ms) - 4) / (Math.log10(20000) - 4)) * 60;
+
+      // Map voltage % onto SVG y coordinates
+      let py = 165;
+      if (v <= 70) py = 290 - (v / 70) * 85;
+      else if (v <= 90) py = 205 - ((v - 70) / 20) * 30;
+      else if (v <= 110) py = 175 - ((v - 90) / 20) * 20;
+      else if (v <= 120) py = 155 - ((v - 110) / 10) * 15;
+      else if (v <= 140) py = 140 - ((v - 120) / 20) * 25;
+      else py = Math.max(28, 115 - ((v - 140) / 110) * 70);
+
+      const pt = document.getElementById('iticPoint');
+      const halo = document.getElementById('iticPointHalo');
+      pt.setAttribute('cx', px); pt.setAttribute('cy', py);
+      halo.setAttribute('cx', px); halo.setAttribute('cy', py);
+
+      const box = document.getElementById('iticVerdict');
+      if (v > upperLimit) {
+        pt.setAttribute('fill', '#ef4444');
+        halo.setAttribute('fill', 'rgba(239, 68, 68, 0.35)');
+        box.className = 'p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed bg-rose-500/15 border-rose-500/50 text-rose-700 dark:text-rose-200';
+        box.innerHTML = `<strong>🚨 ناحیه ممنوعه بالایی (Prohibited / Damage)</strong><br/>حد مجاز بالایی در این مدت زمان <strong>${Math.round(upperLimit)}%</strong> است. احتمال آسیب عایقی و سوختن تجهیز وجود دارد؛ مسئولیت حقوقی با <strong>شرکت برق</strong> است (به‌جز پالس صاعقه زیر 1ms که برق‌گیر با مصرف‌کننده است).`;
+      } else if (v < lowerLimit) {
+        pt.setAttribute('fill', '#3b82f6');
+        halo.setAttribute('fill', 'rgba(59, 130, 246, 0.35)');
+        box.className = 'p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed bg-blue-500/15 border-blue-500/50 text-blue-800 dark:text-blue-200';
+        box.innerHTML = `<strong>⚠️ ناحیه خاموشی بدون آسیب (No Damage / Shutdown)</strong><br/>حد مجاز پایینی در این مدت زمان <strong>${lowerLimit}%</strong> است. تجهیز نمی‌سوزد اما خاموش یا تریپ می‌شود (اختلال در فرآیند و از دست رفتن اطلاعات).`;
+      } else {
+        pt.setAttribute('fill', '#10b981');
+        halo.setAttribute('fill', 'rgba(16, 185, 129, 0.35)');
+        box.className = 'p-4 rounded-2xl border text-xs sm:text-sm leading-relaxed bg-emerald-500/15 border-emerald-500/50 text-emerald-800 dark:text-emerald-200';
+        box.innerHTML = `<strong>✅ ناحیه ایمن و مجاز (Safe Operating Region)</strong><br/>بازه مجاز در این مدت: <strong>${lowerLimit}% تا ${Math.round(upperLimit)}%</strong>. تجهیز مصرف‌کننده موظف است این اختلال را بدون قطع شدن تحمل کند (بر عهده مصرف‌کننده).`;
+      }
+    }
+
+    /* =========================================================================
+       6. CHAPTER 2: WEIGHTED THD LAB
+    ========================================================================= */
+    function setTHDPreset(type) {
+      if (type === 'low') {
+        document.getElementById('h3').value = 8;
+        document.getElementById('h5').value = 15;
+        document.getElementById('h7').value = 7;
+        document.getElementById('h15').value = 0.5;
+        document.getElementById('h40').value = 0;
+      } else {
+        document.getElementById('h3').value = 0.5;
+        document.getElementById('h5').value = 1;
+        document.getElementById('h7').value = 0.5;
+        document.getElementById('h15').value = 6;
+        document.getElementById('h40').value = 10;
+      }
+      updateTHD();
+    }
+
+    function updateTHD() {
+      const harms = [
+        { n: 3, v: Number(document.getElementById('h3').value) },
+        { n: 5, v: Number(document.getElementById('h5').value) },
+        { n: 7, v: Number(document.getElementById('h7').value) },
+        { n: 15, v: Number(document.getElementById('h15').value) },
+        { n: 40, v: Number(document.getElementById('h40').value) },
+      ];
+      harms.forEach(h => { document.getElementById('h' + h.n + 'Val').textContent = h.v + '%'; });
+
+      const thd = Math.sqrt(harms.reduce((s, h) => s + h.v * h.v, 0));
+      const thdInd = Math.sqrt(harms.reduce((s, h) => s + Math.pow(h.v / h.n, 2), 0));
+      const thdCap = Math.sqrt(harms.reduce((s, h) => s + Math.pow(h.v * h.n, 2), 0));
+
+      document.getElementById('resTHD').textContent = thd.toFixed(1) + '%';
+      document.getElementById('resTHDind').textContent = thdInd.toFixed(2) + '%';
+      document.getElementById('resTHDcap').textContent = thdCap.toFixed(0) + '%';
+
+      const diag = document.getElementById('thdDiagnosis');
+      if (thd < 5) {
+        diag.innerHTML = '✅ <strong>وضعیت مطلوب:</strong> THD زیر حد مجاز 5% شبکه توزیع عمومی (IEEE 519) قرار دارد.';
+      } else if (thdInd > 2.5 && thdCap < 180) {
+        diag.innerHTML = '🔴 <strong>هشدار برای موتورها و ترانس‌ها (THD<sub>ind</sub> بالا):</strong> آلودگی ناشی از هارمونیک‌های مرتبه پایین (مثل ۳ و ۵) است که در کابل‌ها میرا نمی‌شوند و باعث اشباع، گرمایش و گشتاور معکوس موتورها می‌گردند!';
+      } else if (thdCap >= 180 && thdInd < 1.5) {
+        diag.innerHTML = '🔵 <strong>هشدار شدید برای بانک‌های خازنی (THD<sub>cap</sub> بسیار بالا!):</strong> با وجود THD بالا، چون هارمونیک‌ها مرتبه بالا هستند برای شبکه و موتور نگرانی شدیدی ندارند (در خط میرا می‌شوند)، اما برای <strong>خازن‌ها (X<sub>C</sub>=1/nωC)</strong> مرگبارند!';
+      } else {
+        diag.innerHTML = '⚠️ <strong>آلودگی ترکیبی:</strong> هم هارمونیک‌های پایین (خطر موتور/شبکه) و هم هارمونیک‌های بالا (خطر خازن‌ها) حضور دارند و نیازمند فیلترگذاری یا افزایش پالس یکسوساز است.';
+      }
+
+      // Draw waveform on Canvas
+      const canvas = document.getElementById('thdCanvas');
+      if (!canvas || !canvas.parentElement) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.parentElement.clientWidth - 24;
+      const h = 165;
+      if (w <= 0) return;
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const mid = h / 2;
+      const amp = h * 0.34;
+
+      // Dashed pure fundamental sine
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const theta = 2 * Math.PI * 2 * (x / w);
+        const y = mid - Math.sin(theta) * amp;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Solid distorted waveform
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const theta = 2 * Math.PI * 2 * (x / w);
+        let val = Math.sin(theta);
+        for (const hm of harms) val += (hm.v / 100) * Math.sin(hm.n * theta);
+        const y = mid - val * amp;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    /* =========================================================================
+       7. CHAPTER 2: FLICKERMETER BLOCKS & Plt / NEMA CALCULATORS
+    ========================================================================= */
+    function selectFlickerBlock(b) {
+      state.activeFlickerBlock = b;
+      document.querySelectorAll('.fb-btn').forEach(btn => {
+        const active = Number(btn.dataset.b) === b;
+        btn.className = active
+          ? 'fb-btn p-3 rounded-2xl border-2 text-right transition-all bg-amber-500/15 border-amber-500 shadow'
+          : 'fb-btn p-3 rounded-2xl border text-right transition-all bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-amber-500/50';
+      });
+      document.getElementById('flickerBlockDetail').innerHTML = flickerBlocksInfo[b];
+    }
+
+    function calcPlt() {
+      const peak = Number(document.getElementById('pstPeak').value);
+      document.getElementById('pstPeakVal').textContent = peak.toFixed(1);
+      const plt = Math.cbrt((11 * Math.pow(0.8, 3) + Math.pow(peak, 3)) / 12);
+      document.getElementById('pltResult').textContent = plt.toFixed(2);
+    }
+
+    function calcUnbal() {
+      const a = Number(document.getElementById('vaIn').value) || 0;
+      const b = Number(document.getElementById('vbIn').value) || 0;
+      const c = Number(document.getElementById('vcIn').value) || 0;
+      const avg = (a + b + c) / 3;
+      const maxDev = Math.max(Math.abs(a - avg), Math.abs(b - avg), Math.abs(c - avg));
+      const nema = avg > 0 ? (maxDev / avg) * 100 : 0;
+      document.getElementById('vavgOut').textContent = avg.toFixed(1) + ' V';
+      document.getElementById('nemaOut').textContent = nema.toFixed(2) + '%';
+    }
+
+    /* =========================================================================
+       8. CHAPTER 3: PFC UNDER DISTORTION SIMULATOR
+    ========================================================================= */
+    const pfcLookup = {
+      A: {
+        none:   { pf: '0.800', msg: 'ولتاژ سینوسی خالص + جریان معوج (مراتب ۱، ۳، ۵، ۷). اغلب تعاریف توان راکتیو عدد نزدیکی گزارش می‌کنند.' },
+        t1:     { pf: '0.900', msg: 'با خازن بهینه (210μF) ضریب توان از 0.80 به 0.90 می‌رسد، اما به دلیل هارمونیک‌های جریان به 1 نمی‌رسد.' },
+        t1over: { pf: '0.840', msg: '⚠️ خازن بزرگ‌تر از مقدار بهینه جریان خازنی اضافی کشیده و PF را دوباره افت می‌دهد!' },
+        t2:     { pf: '0.920', msg: 'صفر کردن زاویه فاز هارمونیک اول (φ₁=0) کمی بهتر است (0.92)، ولی هارمونیک‌های جریان هنوز مانع PF=1 هستند.' },
+        t3:     { pf: '1.000', msg: '🎉 موفقیت کامل! چون در Case A ولتاژ شبکه سینوسی خالص است، با سینوسی کردن جریان دقیقاً PF=1.00 می‌شود.' },
+        upqc:   { pf: '1.000', msg: '👑 جریان هم‌شکل و هم‌فاز با ولتاژ سینوسی است ← PF=1.00 دقیق!' },
+      },
+      B: {
+        none:   { pf: '1.000', msg: '✅ حالت مرجع (بار مقاومتی خالص زیر ولتاژ آلوده): ولتاژ و جریان هر دو معوج ولی دقیقاً هم‌شکل و هم‌فازند! تمام تعاریف بدون استثنا Q=0 و PF=1.00 می‌دهند.' },
+        t1:     { pf: '0.930', msg: '⚠️ فاجعه! در حالتی که PF از ابتدا ۱ بوده، افزودن خازن، جریان هارمونیکی کشیده و PF را خراب می‌کند.' },
+        t1over: { pf: '0.780', msg: '🔥 خازن بزرگ‌تر زیر ولتاژ آلوده، جریان هارمونیکی شدید کشیده و PF را سقوط می‌دهد!' },
+        t2:     { pf: '1.000', msg: 'از ابتدا φ₁=0 بوده است.' },
+        t3:     { pf: '0.950', msg: '⚠️ نکته شگفت‌انگیز! اگر در Case B جریان را سینوسی کنیم، چون ولتاژ هنوز معوج است PF از 1.00 به 0.95 افت می‌کند!' },
+        upqc:   { pf: '1.000', msg: '👑 Case B دقیقاً همان الگوی مقاومت خالص است که UPQC می‌سازد!' },
+      },
+      C: {
+        none:   { pf: '0.695', msg: 'همان Case B ولی با ۳۰° شیفت فازی جریان! هارمونیک‌ها (۳م:۹۰°، ۵م:۱۵۰°، ۷م:۲۱۰°) باعث سقوط شدید PF به 0.695 (بسیار بدتر از cos30°=0.866) شده‌اند.' },
+        t1:     { pf: '0.757', msg: 'با خازن بهینه (98μF) ضریب توان فقط تا 0.757 بالا می‌آید. خازن ساده در شبکه آلوده ناتوان است.' },
+        t1over: { pf: '0.640', msg: '🔥 هشدار کتاب! افزودن خازن بزرگ‌تر از 98μF باعث تشدید توان راکتیو هارمونیکی و افت مجدد PF می‌شود!' },
+        t2:     { pf: '0.785', msg: 'هم‌فاز کردن هارمونیک اول (φ₁=0) کمک محدودی می‌کند و PF روی 0.785 متوقف می‌شود.' },
+        t3:     { pf: '0.950', msg: '⭐ دام بزرگ امتحان: حتی با جریان کاملاً سینوسی (Type 3)، چون ولتاژ شبکه معوج است، ضرب ولتاژ هارمونیکی در جریان اصلی مانع PF=1 شده و روی 0.95 می‌ماند!' },
+        upqc:   { pf: '1.000', msg: '👑 تنها راه رسیدن به PF=1.00! جبرانساز (UPQC) جریانی دقیقاً هم‌شکل و هم‌فاز با ولتاژ آلوده می‌کشد (تبدیل به Case B).' },
+      },
+      D: {
+        none:   { pf: '0.760', msg: 'ولتاژ دارای هارمونیک ۳ (بدون I₃) و جریان دارای هارمونیک ۵ (بدون V₅). تعامل هارمونیک‌های غیرهم‌مرتبه توان اعوجاج می‌سازد.' },
+        t1:     { pf: '0.797', msg: 'با خازن بهینه (66μF) ضریب توان فقط به 0.797 می‌رسد.' },
+        t1over: { pf: '0.710', msg: '🔥 خازن اضافی هارمونیک سوم ولتاژ را جذب کرده و PF را بدتر می‌کند!' },
+        t2:     { pf: '0.820', msg: 'صفر کردن φ₁ هنوز هارمونیک ۵ جریان و ۳ ولتاژ را دست‌نخورده می‌گذارد.' },
+        t3:     { pf: '0.950', msg: '⭐ حتی با حذف هارمونیک ۵ جریان (سینوسی کردن کامل I)، هارمونیک ۳ ولتاژ همچنان توان غیرفعال ساخته و PF را روی 0.95 نگه می‌دارد!' },
+        upqc:   { pf: '1.000', msg: '👑 تنها راه PF=1.00: جریان خط دقیقاً هم‌شکل ولتاژ آلوده (دارای همان نسبت هارمونیک ۳ و هم‌فاز) شکل‌دهی می‌شود!' },
+      },
+    };
+
+    function selectPFCCase(c) {
+      state.pfcCase = c;
+      document.querySelectorAll('.pfc-case-btn').forEach(btn => {
+        const active = btn.dataset.c === c;
+        btn.className = active
+          ? 'pfc-case-btn p-2.5 rounded-xl border-2 text-right text-xs transition bg-amber-500/15 border-amber-500 text-amber-600 dark:text-amber-300 font-bold'
+          : 'pfc-case-btn p-2.5 rounded-xl border text-right text-xs transition bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700';
+      });
+      updatePFCView();
+    }
+
+    function selectPFCMethod(m) {
+      state.pfcMethod = m;
+      document.querySelectorAll('.pfc-meth-btn').forEach(btn => {
+        const active = btn.dataset.m === m;
+        btn.className = active
+          ? 'pfc-meth-btn w-full p-2.5 rounded-xl border-2 text-right text-xs transition bg-indigo-500/20 border-indigo-500 font-bold text-indigo-600 dark:text-indigo-300'
+          : 'pfc-meth-btn w-full p-2.5 rounded-xl border text-right text-xs transition bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700';
+      });
+      updatePFCView();
+    }
+
+    function updatePFCView() {
+      const info = pfcLookup[state.pfcCase][state.pfcMethod];
+      const pfEl = document.getElementById('pfcPFVal');
+      pfEl.textContent = info.pf;
+      pfEl.className = info.pf === '1.000'
+        ? 'text-3xl font-black ltr-math mt-1 text-emerald-500'
+        : (Number(info.pf) >= 0.9 ? 'text-3xl font-black ltr-math mt-1 text-sky-500' : 'text-3xl font-black ltr-math mt-1 text-amber-500');
+      document.getElementById('pfcExplain').innerHTML = info.msg;
+      drawPFCCanvas();
+    }
+
+    function drawPFCCanvas() {
+      const canvas = document.getElementById('pfcCanvas');
+      if (!canvas || !canvas.parentElement) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.parentElement.clientWidth - 24;
+      const h = 185;
+      if (w <= 0) return;
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const mid = h / 2;
+      const amp = h * 0.34;
+      ctx.strokeStyle = '#334155';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const c = state.pfcCase;
+      const m = state.pfcMethod;
+
+      function getV(th) {
+        if (c === 'A') return Math.sin(th);
+        if (c === 'B' || c === 'C') return Math.sin(th) + 0.22 * Math.sin(3 * th) + 0.14 * Math.sin(5 * th);
+        if (c === 'D') return Math.sin(th) + 0.28 * Math.sin(3 * th);
+        return Math.sin(th);
+      }
+
+      function getI(th) {
+        if (m === 'upqc') return getV(th) * 0.85;
+        if (m === 't3') return Math.sin(th) * 0.85;
+        const shift = (c === 'C' && (m === 'none' || m === 't1' || m === 't1over'))
+          ? (m === 'none' ? -Math.PI / 6 : -Math.PI / 12)
+          : (m === 'none' && c === 'A' ? -0.35 : 0);
+        let base = 0;
+        if (c === 'A') base = Math.sin(th + shift) + 0.25 * Math.sin(3 * (th + shift)) + 0.18 * Math.sin(5 * (th + shift));
+        else if (c === 'B') base = getV(th);
+        else if (c === 'C') base = Math.sin(th + shift) + 0.22 * Math.sin(3 * (th + shift)) + 0.14 * Math.sin(5 * (th + shift));
+        else if (c === 'D') base = Math.sin(th + shift) + 0.32 * Math.sin(5 * th);
+
+        if (m === 't1') base += 0.18 * Math.cos(3 * th);
+        if (m === 't1over') base += 0.45 * Math.cos(3 * th) + 0.35 * Math.cos(5 * th);
+        return base * 0.82;
+      }
+
+      // Draw Voltage V(t)
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const th = 2 * Math.PI * 2 * (x / w);
+        const y = mid - getV(th) * amp;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Draw Current I(t)
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x++) {
+        const th = 2 * Math.PI * 2 * (x / w);
+        const y = mid - getI(th) * amp;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    /* =========================================================================
+       9. CHAPTER 5: PT FREQUENCY RESPONSE & INDUSTRIAL CASES
+    ========================================================================= */
+    function ptResponse(kv, f) {
+      if (kv === 33) return 100 / Math.sqrt(1 + Math.pow(Math.max(0, f - 200) / 650, 2));
+      if (kv === 110) return 100 / Math.sqrt(1 + Math.pow(Math.max(0, f - 180) / 360, 2));
+      return 100 / Math.sqrt(1 + Math.pow(Math.max(0, f - 140) / 170, 2));
+    }
+
+    function updatePTChart() {
+      const fTest = Number(document.getElementById('ptFreqSlider').value);
+      document.getElementById('ptFreqVal').textContent = fTest + ' Hz';
+
+      const r33 = Math.round(ptResponse(33, fTest));
+      const r110 = Math.round(ptResponse(110, fTest));
+      const r400 = Math.round(ptResponse(400, fTest));
+
+      document.getElementById('ptReadout').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+          <div class="text-emerald-500 font-bold ltr-math">33 kV</div>
+          <div class="text-lg font-black ltr-math">${r33}%</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
+          <div class="text-sky-500 font-bold ltr-math">110 kV</div>
+          <div class="text-lg font-black ltr-math">${r110}%</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30">
+          <div class="text-rose-500 font-bold ltr-math">400 kV</div>
+          <div class="text-lg font-black ltr-math">${r400}%</div>
+        </div>
+      `;
+
+      const canvas = document.getElementById('ptCanvas');
+      if (!canvas || !canvas.parentElement) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.parentElement.clientWidth - 24;
+      const h = 185;
+      if (w <= 0) return;
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.height = h + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 38, padR = 14, padT = 16, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const xForF = f => padL + ((f - 50) / 950) * plotW;
+      const yForPct = pct => padT + (1 - pct / 105) * plotH;
+
+      // Safe 50–200Hz green band
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.1)';
+      ctx.fillRect(xForF(50), padT, xForF(200) - xForF(50), plotH);
+
+      // Horizontal reference lines (100%, 50%, 20%)
+      ctx.font = '10px JetBrains Mono';
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'right';
+      for (const pct of [100, 50, 20]) {
+        const y = yForPct(pct);
+        ctx.strokeStyle = '#1e293b';
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(pct + '%', padL - 6, y + 3);
+      }
+
+      // X-Axis ticks
+      ctx.textAlign = 'center';
+      for (const f of [50, 200, 500, 750, 1000]) {
+        const x = xForF(f);
+        ctx.fillText(f === 1000 ? '1kHz' : f + 'Hz', x, h - 8);
+      }
+
+      // Draw 3 Curves (33kV, 110kV, 400kV)
+      const curves = [
+        { kv: 33, color: '#10b981' },
+        { kv: 110, color: '#38bdf8' },
+        { kv: 400, color: '#ef4444' },
+      ];
+      for (const c of curves) {
+        ctx.strokeStyle = c.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let f = 50; f <= 1000; f += 10) {
+          const x = xForF(f);
+          const y = yForPct(ptResponse(c.kv, f));
+          f === 50 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Vertical test cursor line + intersection dots
+      const fx = xForF(fTest);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(fx, padT); ctx.lineTo(fx, padT + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (const c of curves) {
+        const cy = yForPct(ptResponse(c.kv, fTest));
+        ctx.fillStyle = c.color;
+        ctx.beginPath(); ctx.arc(fx, cy, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    }
+
+    function renderCasesGrid() {
+      const grid = document.getElementById('casesGrid');
+      grid.innerHTML = industrialCases.map(c => `
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5 flex flex-col justify-between">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-sm">${c.icon} ${c.title}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold shrink-0">${c.session}</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-300"><strong class="text-rose-500">مشکل:</strong> ${c.problem}</p>
+            <p class="text-slate-600 dark:text-slate-300"><strong class="text-sky-500">ریشه عیب:</strong> ${c.root}</p>
+          </div>
+          <p class="pt-2 border-t border-slate-200 dark:border-slate-700 text-emerald-700 dark:text-emerald-300 font-medium">
+            <strong>✅ راهکار استاد:</strong> ${c.solution}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       10. 10-QUESTION FINAL EXAM ENGINE
+    ========================================================================= */
+    function setQuizFilter(f) {
+      state.quizFilter = f;
+      document.querySelectorAll('.qf-btn').forEach(btn => {
+        btn.className = 'qf-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition';
+      });
+      const activeBtn = document.getElementById('qf-' + f);
+      if (activeBtn) {
+        activeBtn.className = 'qf-btn px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 transition';
+      }
+      renderQuiz();
+    }
+
+    function answerQuestion(qId, optIdx) {
+      if (state.userAnswers[qId] !== undefined) return; // Lock choice after answering
+      state.userAnswers[qId] = optIdx;
+      localStorage.setItem('pq_quiz10_v1', JSON.stringify(state.userAnswers));
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      state.userAnswers = {};
+      localStorage.removeItem('pq_quiz10_v1');
+      setQuizFilter('all');
+    }
+
+    function renderQuiz() {
+      const total = quizQuestions.length;
+      const answeredIds = Object.keys(state.userAnswers);
+      let correctCount = 0;
+      for (const q of quizQuestions) {
+        if (state.userAnswers[q.id] === q.ans) correctCount++;
+      }
+
+      const grade20 = ((correctCount / total) * 20).toFixed(1);
+      document.getElementById('qAnswered').textContent = `${answeredIds.length}/${total}`;
+      document.getElementById('qCorrect').textContent = correctCount;
+      document.getElementById('qGrade20').textContent = grade20;
+
+      // Show Final Result Card when all 10 questions are answered
+      const summaryBox = document.getElementById('quizSummaryBox');
+      if (answeredIds.length === total) {
+        summaryBox.classList.remove('hidden');
+        document.getElementById('summaryFinalGrade').textContent = `${grade20} / 20`;
+        const title = document.getElementById('summaryTitle');
+        const sub = document.getElementById('summarySubtitle');
+        if (Number(grade20) >= 18) {
+          title.textContent = 'فوق‌العاده! آماده نمره کامل امتحان فردایی 🏆';
+          sub.textContent = `از ۱۰ سؤال طلایی، ${correctCount} پاسخ کاملاً درست دادی. تسلطت روی ۱۰٪ طلایی عالیه!`;
+        } else if (Number(grade20) >= 14) {
+          title.textContent = 'خیلی خوبه! فقط یک مرور کوتاه روی غلط‌ها بزن 💪';
+          sub.textContent = `${correctCount} از ۱۰ درست. روی دکمه «مرور غلط‌ها» کلیک کن تا قبل از امتحان نمره‌ات ۲۰ بشه.`;
+        } else {
+          title.textContent = 'نگران نباش! دقیقاً وقت طلایی یادگیریه 📚';
+          sub.textContent = `${correctCount} از ۱۰ درست. تحلیل هر سؤال و شبیه‌سازهای تب فصل ۲ و ۳ رو یک دور دیگه ببین و دوباره آزمون بده.`;
+        }
+      } else {
+        summaryBox.classList.add('hidden');
+      }
+
+      // Filter questions
+      let filtered = quizQuestions;
+      if (state.quizFilter === 'wrong') {
+        filtered = quizQuestions.filter(q => state.userAnswers[q.id] !== undefined && state.userAnswers[q.id] !== q.ans);
+      }
+
+      const container = document.getElementById('quizContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500">
+            هیچ سؤال غلطی برای مرور وجود ندارد! 🎉
+          </div>
+        `;
+        return;
+      }
+
+      const optionLetters = ['الف', 'ب', 'ج', 'د'];
+      container.innerHTML = filtered.map(q => {
+        const picked = state.userAnswers[q.id];
+        const isAnswered = picked !== undefined;
+        const isRight = picked === q.ans;
+
+        return `
+          <article class="rounded-3xl bg-white dark:bg-slate-900 border ${
+            isAnswered
+              ? (isRight ? 'border-emerald-500/60' : 'border-rose-500/60')
+              : 'border-slate-200 dark:border-slate-800'
+          } p-5 sm:p-6 shadow-sm transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 text-xs font-extrabold">
+                سؤال ${q.id} از ۱۰
+              </span>
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${q.session}</span>
+            </div>
+
+            <h3 class="text-sm sm:text-base font-extrabold leading-relaxed mb-4">${q.q}</h3>
+
+            <div class="space-y-2.5">
+              ${q.options.map((opt, idx) => {
+                let cls = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-amber-500/70 cursor-pointer';
+                let badge = '';
+                if (isAnswered) {
+                  if (idx === q.ans) {
+                    cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold cursor-default';
+                    badge = '✅ صحیح';
+                  } else if (idx === picked && idx !== q.ans) {
+                    cls = 'bg-rose-500/15 border-rose-500 text-rose-800 dark:text-rose-200 cursor-default';
+                    badge = '❌ انتخاب تو';
+                  } else {
+                    cls = 'bg-slate-50/50 dark:bg-slate-800/30 border-slate-200/60 dark:border-slate-800 opacity-60 cursor-default';
+                  }
+                }
+                return `
+                  <button type="button" onclick="answerQuestion(${q.id}, ${idx})"
+                    class="w-full text-right p-3.5 rounded-2xl border transition-all flex items-start justify-between gap-3 text-xs sm:text-sm leading-relaxed ${cls}">
+                    <div class="flex items-start gap-2.5">
+                      <span class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        ${optionLetters[idx]}
+                      </span>
+                      <span>${opt}</span>
+                    </div>
+                    ${badge ? `<span class="shrink-0 text-xs font-black">${badge}</span>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${isAnswered ? `
+              <div class="mt-4 p-4 rounded-2xl ${
+                isRight
+                  ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                  : 'bg-amber-500/10 border border-amber-500/40 text-slate-800 dark:text-amber-100'
+              } text-xs sm:text-sm leading-relaxed">
+                <strong>💡 تحلیل و نکته امتحانی:</strong> ${q.exp}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       11. INITIALIZATION & RESPONSIVE RESIZE HANDLER
+    ========================================================================= */
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'ch1') drawPhenomCanvas();
+      if (state.activeTab === 'ch2') updateTHD();
+      if (state.activeTab === 'ch3') drawPFCCanvas();
+      if (state.activeTab === 'ch5') updatePTChart();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChecklist();
+      selectPhenom('sag');
+      updateITIC();
+      updateTHD();
+      selectFlickerBlock(2);
+      calcPlt();
+      calcUnbal();
+      selectPFCCase('C');
+      selectPFCMethod('none');
+      renderCasesGrid();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
